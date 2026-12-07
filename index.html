@@ -287,7 +287,7 @@ function seed(){var d=Date.now();return{products:[
 {id:2,sku:"TS-WHT-L",name:"সাদা টি-শার্ট (L)",stock:3,price:520,low:5},
 {id:3,sku:"CAP-NVY",name:"নেভি ক্যাপ",stock:40,price:350,low:8}],
 orders:[],
-courier:{name:"Demo Courier",key:"",connected:false},next:1001}}
+courier:{name:"Pathao",provider:"Pathao",key:"",connected:false},next:1001}}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var s=JSON.parse(r);s.orders=(s.orders||[]).filter(function(o){return!(o.id===1001&&o.tid==="DC4821907"&&o.courier==="Demo Courier")});return s}}catch(e){}return seed()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof dbPush==="function")dbPush()}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -955,9 +955,9 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-iadj
 if(d.iadj)invAdjust(+d.iadj,+d.iq||0);else if(d.iedit)invEdit(+d.iedit);
 else if(d.ihist){var p=pById(+d.ihist);IH=p?p.sku:"";IHN=15;drawMv();var el=document.getElementById("imv");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
 else if(d.imore){IHN+=15;drawMv()}else if(d.iclr!==undefined){IH="";IHN=15;drawMv()}});
-function vCour(){var c=S.courier;return '<h1>কুরিয়ার সেটিংস</h1><p class="sub">কুরিয়ার কানেক্ট করলে অর্ডার অটো পাঠানো ও স্ট্যাটাস আপডেট হবে</p><div class="card"><label>Worker URL<input id="cu" placeholder="https://pathao-proxy.xxx.workers.dev" value="'+esc(c.url||"")+'"></label><label>App Key<input id="ck" type="password" autocomplete="off" value="'+esc(c.key||"")+'"></label>'+(c.stores&&c.stores.length?'<label>Pathao স্টোর<select id="cst">'+c.stores.map(function(s){return '<option value="'+esc(s.id)+'"'+(String(s.id)===String(c.store)?" selected":"")+'>'+esc(s.name)+'</option>'}).join("")+'</select></label>':'')+'<button class="btn" id="cs">'+(c.connected?"আপডেট করুন":"কানেক্ট করুন")+'</button> '+(c.connected?'<button class="btn g" id="cd">ডিসকানেক্ট</button>':'')+
+function vCour(){var c=S.courier;return '<h1>কুরিয়ার সেটিংস</h1><p class="sub">কুরিয়ার কানেক্ট করলে অর্ডার অটো পাঠানো ও স্ট্যাটাস আপডেট হবে</p><div class="card"><label>কুরিয়ার<select id="cprov">'+["Pathao","Steadfast","CarryBee"].map(function(p){return '<option value="'+p+'"'+((c.provider||"Pathao")===p?" selected":"")+'>'+p+'</option>'}).join("")+'</select></label><label>Worker URL<input id="cu" placeholder="https://pathao-proxy.xxx.workers.dev" value="'+esc(c.url||"")+'"></label><label>App Key<input id="ck" type="password" autocomplete="off" value="'+esc(c.key||"")+'"></label>'+(c.stores&&c.stores.length?'<label>Pathao স্টোর<select id="cst">'+c.stores.map(function(s){return '<option value="'+esc(s.id)+'"'+(String(s.id)===String(c.store)?" selected":"")+'>'+esc(s.name)+'</option>'}).join("")+'</select></label>':'')+'<button class="btn" id="cs">'+(c.connected?"আপডেট করুন":"কানেক্ট করুন")+'</button> '+(c.connected?'<button class="btn g" id="cd">ডিসকানেক্ট</button>':'')+
 '<p class="sub" style="margin:14px 0 0">Pathao-র Client Secret ও পাসওয়ার্ড এখানে বসে না। সেগুলো শুধু Worker-এর গোপন সেটিংসে থাকে।</p></div>'}
-function bindCour(){var st=document.getElementById("cst");if(st)st.onchange=function(){S.courier.store=st.value;save()};document.getElementById("cs").onclick=function(){var u=document.getElementById("cu").value.trim().replace(/\/$/,"");if(!/^https:\/\//.test(u)){toast("Worker URL দিন (https:// দিয়ে শুরু)।");return}S.courier.url=u;S.courier.key=document.getElementById("ck").value.trim();api("/stores").then(function(r){var l=(r.data&&r.data.data)||[];S.courier.stores=l.map(function(s){return{id:s.store_id,name:s.store_name}});if(!S.courier.store||!l.some(function(s){return String(s.store_id)===String(S.courier.store)}))S.courier.store=l[0]?String(l[0].store_id):"";S.courier.connected=true;S.courier.name="Pathao";save();toast(l.length?"Pathao কানেক্টেড।":"কানেক্টেড, কিন্তু কোনো স্টোর নেই। আগে Pathao-তে স্টোর খুলুন।");render()}).catch(function(e){toast("কানেক্ট হয়নি: "+e.message)})};
+function bindCour(){var st=document.getElementById("cst");if(st)st.onchange=function(){S.courier.store=st.value;save()};var pe=document.getElementById("cprov");if(pe)pe.onchange=function(){S.courier.provider=pe.value;save();render()};document.getElementById("cs").onclick=function(){var pv=pe?pe.value:"Pathao";S.courier.provider=pv;if(pv!=="Pathao"){toast(pv+" এখনো যুক্ত হয়নি। আপাতত শুধু Pathao কানেক্ট করা যাবে।");return}var u=document.getElementById("cu").value.trim().replace(/\/$/,"");if(!/^https:\/\//.test(u)){toast("Worker URL দিন (https:// দিয়ে শুরু)।");return}S.courier.url=u;S.courier.key=document.getElementById("ck").value.trim();api("/stores").then(function(r){var l=(r.data&&r.data.data)||[];S.courier.stores=l.map(function(s){return{id:s.store_id,name:s.store_name}});if(!S.courier.store||!l.some(function(s){return String(s.store_id)===String(S.courier.store)}))S.courier.store=l[0]?String(l[0].store_id):"";S.courier.connected=true;S.courier.name="Pathao";save();toast(l.length?"Pathao কানেক্টেড।":"কানেক্টেড, কিন্তু কোনো স্টোর নেই। আগে Pathao-তে স্টোর খুলুন।");render()}).catch(function(e){toast("কানেক্ট হয়নি: "+e.message)})};
 var d=document.getElementById("cd");if(d)d.onclick=function(){S.courier.connected=false;save();render()}}
 function bindGeo(){var ci=document.getElementById("ci");if(!ci)return;var zo=document.getElementById("zo");
 api("/cities").then(function(r){var l=(r.data&&r.data.data)||[];ci.innerHTML='<option value="">নির্বাচন করুন</option>'+l.map(function(c){return '<option value="'+c.city_id+'">'+esc(c.city_name)+'</option>'}).join("")}).catch(function(){});
@@ -1193,10 +1193,10 @@ dbPatchRoot(p).then(function(){TEAM[id].role=s.value;toast("রোল বদল�
 
 /* ===================== শেয়ার্ড ক্লাউড সিঙ্ক =====================
    ▸ লগইন চালু থাকলে প্রতি মার্চেন্টের ডেটা merchants/{mid}/data এ যায় এবং সব ইউজারের কাছে পৌঁছায়।
-   ▸ DB_LOCAL: এই তালিকার ডেটা শুধু নিজের ডিভাইসে থাকে (ভাষা, থিম, কুরিয়ার কী, আনডু তথ্য)। */
-var DB_LOCAL=["lang","theme","courier","lastBulk","lastImp"];
+   ▸ DB_LOCAL: এই তালিকার ডেটা শুধু নিজের ডিভাইসে থাকে (কুরিয়ার সংযোগ, আনডু তথ্য, ভাষা, থিম)। সব মার্চেন্ট ইউজারের কাছে শেয়ার হয়। */
+var DB_LOCAL=[];
 var DB_COLL={orders:function(o){return"o"+o.id},products:function(p){return"p"+p.id},moves:function(m){return"m"+m.t+"_"+m.sku+"_"+m.d},rcvBad:function(b){return"b"+b.k}};
-var DB_MAP=["black"],DB_ONE=["next","rcvLen","lead","cover"];
+var DB_MAP=["black"],DB_ONE=["next","rcvLen","lead","cover","lang","theme","courier","lastBulk","lastImp"];
 var DBL={},PT=null,PUSHING=false,PULLQ=false,DBON=false,DBERR=false,DBSQ=null,ES=null,EST=null,DBLISTEN=false;
 function dbU(){var b=dbRoot()+(CTX?"/merchants/"+CTX.mid+"/data":"")+"/.json",t=MT?(AUTH&&AUTH.idToken):DB_AUTH;return b+(t?"?auth="+encodeURIComponent(t):"")}
 function dbTok(){return MT?tok():Promise.resolve()}
@@ -1237,6 +1237,7 @@ st.orders.sort(function(a,b){return a.id-b.id});st.products.sort(function(a,b){r
 st.moves.sort(function(a,b){return a.t-b.t});st.rcvBad.sort(function(a,b){return a.t-b.t});
 DB_MAP.forEach(function(c){st[c]=R[c]||{}});
 DB_ONE.forEach(function(c){if(R[c]!=null)st[c]=R[c]});
+["lastBulk","lastImp"].forEach(function(c){if(R[c]==null)st[c]=undefined});
 var sig=dbSig(dbFlat(st));if(dbSame(sig,DBL))return;
 var ns={};DB_LOCAL.forEach(function(k){if(S[k]!==undefined)ns[k]=S[k]});
 Object.keys(st).forEach(function(k){ns[k]=st[k]});
