@@ -261,6 +261,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--or);box-shadow:0 0 0 
 .fhero .fl,.fhero small,.fhero .stl span{color:var(--nt)}.fhero .stl b{color:#fff}
 .fhero .big{color:var(--or)}.fhero .big.low{color:#ff9188}
 @media(max-width:820px){nav{border-radius:0 0 20px 20px}html:before{left:-90px}}
+/* ===== Fixed sidebar / header: scroll korleo jaega theke nodbe ===== */
+@media(min-width:821px){nav{position:fixed;left:0;top:0;bottom:0;height:100vh;z-index:50}main{margin-left:236px}}
+@media(max-width:820px){nav{position:fixed;left:0;right:0;top:0;z-index:50}.app{padding-top:56px}}
+/* ===== Brand header sidebar er upore frozen; shudhu menu scroll hobe ===== */
+@media(min-width:821px){nav{padding-top:0}nav .brand{position:sticky;top:0;z-index:3;background:var(--nv);padding:20px 8px 16px;margin-bottom:4px}}
 </style>
 </head>
 <body>
@@ -1070,6 +1075,8 @@ var AUTH=null,ME=null,CTX=null,READY=!MT;
 (function(){var c=document.createElement("style");c.textContent=
 ".acct{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:8px 14px;margin-bottom:12px;font-size:13.5px;position:sticky;top:0;z-index:6;box-shadow:0 6px 16px rgba(16,26,44,.12)}"+
 "@media(max-width:820px){.acct{top:56px}}"+
+"nav{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--nv2) transparent}nav>*{flex:none}nav .navacct{padding-bottom:6px}"+
+"@media(max-width:820px){nav{overflow-y:hidden;overflow-x:auto}}"+
 ".nodel [data-del],.nodel [data-pdel],.nodel [data-undo],.nodel [data-undoimp],.nodel [data-badx],.nodel [data-badclr]{display:none!important}"+
 ".mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}@media(max-width:640px){.mgrid{grid-template-columns:1fr}}"+
 ".who{display:flex;gap:26px;flex-wrap:wrap}.wk{display:flex;flex-direction:column;line-height:1.3}.wk small{font-size:11.5px}.wk b{font-weight:600;font-size:14.5px}"+
