@@ -284,7 +284,7 @@ function seed(){var d=Date.now();return{products:[
 orders:[],
 courier:{name:"Demo Courier",key:"",connected:false},next:1001}}
 function load(){try{var r=localStorage.getItem(KEY);if(r){var s=JSON.parse(r);s.orders=(s.orders||[]).filter(function(o){return!(o.id===1001&&o.tid==="DC4821907"&&o.courier==="Demo Courier")});return s}}catch(e){}return seed()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof dbPush==="function")dbPush()}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function tag(s){return '<span class="tag '+String(s).replace(/ /g,"")+'">'+(BN[s]||esc(s))+'</span>'}
 function fmt(t){return new Date(t).toLocaleString(S.lang==="en"?"en-GB":"bn-BD",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}
@@ -362,11 +362,11 @@ document.addEventListener("click",function(e){var l=e.target.closest("[data-lang
 function dk(){return S.theme?S.theme==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches}
 function applyTheme(){var r=document.documentElement;if(S.theme)r.setAttribute("data-theme",S.theme);else r.removeAttribute("data-theme")}
 document.addEventListener("click",function(e){if(e.target.closest("[data-theme-t]")){S.theme=dk()?"light":"dark";save();render()}});
-function render(){if(view!=="rcv")camStop();applyTheme();
+function render(){if(MT&&!READY)return;if(view!=="rcv")camStop();applyTheme();
 document.getElementById("nav").innerHTML='<div class="brand"><span class="mk">'+ic("box")+'</span><span>মার্চেন্ট প্যানেল<small>অর্ডার, স্টক ও ট্র্যাকিং</small></span></div>'+VIEWS.map(function(v){return '<button data-v="'+v[0]+'" class="'+(v[0]===view?"on":"")+'">'+ic(v[0])+'<span>'+v[1]+'</span></button>'}).join("");
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
-var m=document.getElementById("main");m.innerHTML=topBar()+({dash:vDash,orders:vOrders,"new":vNew,inv:vInv,track:vTrack,cust:vCust,fin:vFin,bulk:vBulk,imp:vImp,rcv:vRcv,cour:vCour})[view]();
-var f=({"new":bindNew,inv:bindInv,cour:bindCour,dash:bindOrders,orders:bindOrders,track:bindOrders,bulk:bindBulk,imp:bindImp,rcv:bindRcv,cust:bindCust,fin:bindFin})[view];if(f)f();tl()}
+var m=document.getElementById("main");m.innerHTML=acctBar()+topBar()+({dash:vDash,orders:vOrders,"new":vNew,inv:vInv,track:vTrack,cust:vCust,fin:vFin,bulk:vBulk,imp:vImp,rcv:vRcv,cour:vCour,team:vTeam,master:vMaster})[view]();
+var f=({"new":bindNew,inv:bindInv,cour:bindCour,team:bindTeam,master:bindMaster,dash:bindOrders,orders:bindOrders,track:bindOrders,bulk:bindBulk,imp:bindImp,rcv:bindRcv,cust:bindCust,fin:bindFin})[view];if(f)f();tl()}
 function isTerm(s){return TERM.indexOf(s)>-1}
 function restocked(s){return s==="Returned"||s==="Cancelled"}
 function getO(id){return S.orders.filter(function(x){return x.id===id})[0]}
@@ -847,7 +847,7 @@ EN.unshift.apply(EN,[
 ["লাভ ","Margin "]
 ].sort(function(a,b){return b[0].length-a[0].length}));
 EN.unshift.apply(EN,[["প্রোডাক্ট বাছলে বিবরণ ও দাম নিজে থেকে বসে, চাইলে বদলাতে পারবেন।","Description and price fill in automatically from the selected products; you can edit them."],["আইটেমের দাম ০ বা তার বেশি দিন।","Item price must be 0 or more."],["আইটেমের দাম (এডিট করা)","Item price (edited)"],["যেমন: ডেলিভারির আগে কল দিন","e.g. Call before delivery"],["কুরিয়ারে যে বিবরণ যাবে","Description sent to the courier"],["স্পেশাল ইনস্ট্রাকশন","Special instructions"],["আইটেম ডেসক্রিপশন","Item description"],["আইটেমের দাম (৳)","Item price (৳)"],["আইটেমের দাম","Item price"]]);
-EN.unshift.apply(EN,[["মোট কাস্টমার","Total customers"],["ঝুঁকিপূর্ণ","Risky"],["এখনো কোনো অর্ডার নেই।","No orders yet."],["COD কালেকশন","COD collection"],["পথে থাকা","In transit"],["৩০ দিনে বিক্রি","Sold in 30 days"],["কতদিন চলবে","Days of stock left"],["দাম ও লাভ","Price and profit"],["স্টক","Stock"]]);
+EN.unshift.apply(EN,[["এখান থেকে নতুন মার্চেন্ট খুলুন, চালু বা বন্ধ করুন, আর তাদের ড্যাশবোর্ড খুলে দেখুন।","Create new merchants here, switch them on or off, and open their dashboards."],["আপনার ড্যাশবোর্ডে কারা ঢুকতে পারবে তা এখান থেকে ঠিক করুন।","Decide here who can access your dashboard."],["মালিকের পাসওয়ার্ড (কমপক্ষে ৬)","Owner password (min 6)"],["পাসওয়ার্ড (কমপক্ষে ৬)","Password (min 6)"],["নতুন পাসওয়ার্ড (কমপক্ষে ৬)","New password (min 6)"],["সব ঘর পূরণ করুন (পাসওয়ার্ড কমপক্ষে ৬ অক্ষর)।","Fill in all fields (password at least 6 characters)."],["মার্চেন্ট তৈরি হয়েছে। মালিক এই ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।","Merchant created. The owner can log in with this email and password."],["ইউজার যোগ হয়েছে। এই ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।","User added. They can log in with this email and password."],["এই মার্চেন্ট অ্যাকাউন্ট বন্ধ আছে।","This merchant account is disabled."],["আপনার অ্যাকসেস বন্ধ করা হয়েছে বা সেশন শেষ। আবার লগইন করুন।","Your access was removed or the session ended. Please log in again."],["আপনার অ্যাকসেস নেই বা বন্ধ করা হয়েছে।","You have no access, or it was disabled."],["অনুমতি নেই। Firebase Rules ঠিক আছে কিনা দেখুন।","Not allowed. Check the Firebase Rules."],["ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না।","No internet connection."],["ইমেইল বা পাসওয়ার্ড ভুল।","Wrong email or password."],["এই অ্যাকাউন্ট বন্ধ করা আছে।","This account is disabled."],["এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে।","An account with this email already exists."],["ইমেইল ঠিক নয়।","Invalid email."],["পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন।","Password must be at least 6 characters."],["কমপক্ষে ৬ অক্ষর দিন।","Enter at least 6 characters."],["অনেকবার ভুল হয়েছে, একটু পরে চেষ্টা করুন।","Too many attempts, try again later."],["ইমেইল ও পাসওয়ার্ড দিন।","Enter email and password."],["এখনো কোনো মার্চেন্ট নেই।","No merchants yet."],["এখনো কোনো ইউজার নেই।","No users yet."],["পাসওয়ার্ড রিসেট ইমেইল","Password reset email"],["রিসেট ইমেইল পাঠানো হয়েছে।","Reset email sent."],["পাসওয়ার্ড বদলানো হয়েছে।","Password changed."],["পাসওয়ার্ড বদলান","Change password"],["অ্যাকাউন্ট বন্ধ করুন","Disable account"],["অ্যাকাউন্ট চালু করুন","Enable account"],["মার্চেন্ট খুলুন","Open merchant"],["মার্চেন্ট তৈরি করুন","Create merchant"],["মার্চেন্ট তৈরি হয়েছে।","Merchant created."],["রোল বদলানো হয়েছে।","Role changed."],["মার্চেন্টের নাম","Merchant name"],["মালিকের নাম","Owner name"],["মালিকের ইমেইল","Owner email"],["নতুন মার্চেন্ট","New merchant"],["সব মার্চেন্ট","All merchants"],["টিম ও ইউজার","Team and users"],["নতুন ইউজার","New user"],["ইউজার যোগ করুন","Add user"],["ইউজারের নাম","User name"],["ইউজারের ইমেইল","User email"],["ইউজারের রোল","User role"],["তৈরি হচ্ছে…","Creating…"],["যোগ হচ্ছে…","Adding…"],["চালু আছে","Active"],["বন্ধ আছে","Disabled"],["লগইন করুন","Sign in"],["লগআউট","Log out"],["মাস্টার প্যানেল","Master panel"],["অ্যাডমিন","Admin"],["ইউজার","User"],["মালিক","Owner"],["মাস্টার","Master"],["পাসওয়ার্ড সেভ করুন","Save password"],["ফিরে যান","Go back"],["ক্লাউড সিঙ্ক চালু হয়েছে।","Cloud sync is on."],["ক্লাউড সিঙ্ক হচ্ছে না: ","Cloud sync failed: "],["মোট কাস্টমার","Total customers"],["ঝুঁকিপূর্ণ","Risky"],["এখনো কোনো অর্ডার নেই।","No orders yet."],["COD কালেকশন","COD collection"],["পথে থাকা","In transit"],["৩০ দিনে বিক্রি","Sold in 30 days"],["কতদিন চলবে","Days of stock left"],["দাম ও লাভ","Price and profit"],["স্টক","Stock"]]);
 function pById(id){return S.products.filter(function(p){return p.id===id})[0]}
 function mv(sku,d,why){if(!d)return;S.moves=S.moves||[];S.moves.push({t:Date.now(),sku:sku,d:d,why:why});if(S.moves.length>500)S.moves=S.moves.slice(-500)}
 function urgCmp(a,b){return a.st.r-b.st.r||(a.left==null?1e9:a.left)-(b.left==null?1e9:b.left)||String(a.p.name).localeCompare(b.p.name)}
@@ -1031,7 +1031,221 @@ S.lastBulk=jobs.map(function(x){return x.id});save();document.getElementById("br
 if(S.courier.connected&&jobs.length){var n=0;(function nx(){if(n>=jobs.length)return;sendToCourier(jobs[n++]).then(nx)})()}}}
 document.addEventListener("click",function(e){var b=e.target.closest("#snd");if(b){var o=S.orders.filter(function(x){return x.id===sel})[0];sendToCourier(o)}});
 (function(){var h=location.hash.slice(1);if(VIEWS.some(function(x){return x[0]===h}))view=h;try{HS={v:view,s:null};history.replaceState(HS,"","#"+view)}catch(e){}})();
-render();
+/* =====================================================================
+   মাল্টি-মার্চেন্ট + লগইন + শেয়ার্ড ক্লাউড সিঙ্ক
+   ---------------------------------------------------------------------
+   কী কী বদলাতে হবে (শুধু এই ৩টি লাইন):
+   1) FB_API_KEY → Firebase Console → Project settings → General → Web API Key
+   2) DB_URL     → Realtime Database-এর URL (https://...firebasedatabase.app বা ...firebaseio.com)
+   3) Firebase Authentication-এ Email/Password চালু করুন + database.rules.json-এর Rules পেস্ট করুন
+   দুটোর একটা খালি থাকলে আগের মতো লগইন ছাড়া, শুধু এই ডিভাইসে (localStorage) চলবে।
+
+   ডেটা কোথায় থাকে:
+   users/{uid}                      → কে কোন মার্চেন্টের, কী রোল (master / owner / admin / user)
+   merchantList/{mid}               → মাস্টার প্যানেলের তালিকা
+   merchants/{mid}/meta             → মার্চেন্টের নাম, চালু/বন্ধ
+   merchants/{mid}/team/{uid}       → ওই মার্চেন্টের টিম
+   merchants/{mid}/data/...         → অর্ডার, প্রোডাক্ট, স্টক (প্রতি মার্চেন্টের আলাদা)
+   ===================================================================== */
+var FB_API_KEY="AIzaSyA1QacQQvqekVX0IG4k9zZWoQBemCiS6mo";
+var DB_URL="https://merchant-dashbord-default-rtdb.firebaseio.com";
+var DB_AUTH="";   /* শুধু লগইন-ছাড়া পুরনো মোডের জন্য (ঐচ্ছিক) */
+var FB_AUTH_URL="https://identitytoolkit.googleapis.com/v1",FB_TOKEN_URL="https://securetoken.googleapis.com/v1/token";
+var MT=!!(FB_API_KEY&&DB_URL);   /* true = লগইন ও মাস্টার/মার্চেন্ট সিস্টেম চালু */
+
+/* রোল অনুযায়ী কোন ট্যাব লুকানো থাকবে (বদলাতে চাইলে এখানে) */
+var ROLE_BN={master:"মাস্টার",owner:"মালিক",admin:"অ্যাডমিন",user:"ইউজার"};
+var ROLE_HIDE={owner:["master"],admin:["master"],user:["master","team","cour","fin","imp","bulk"]};
+VIEWS.push(["team","টিম ও ইউজার"],["master","মাস্টার প্যানেল"]);
+var VIEWS_ALL=VIEWS.slice();
+P.team='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.4c2.3.7 3.5 2.6 3.5 5.6"/>';
+P.master='<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>';
+if(!MT)VIEWS=VIEWS_ALL.filter(function(v){return v[0]!=="team"&&v[0]!=="master"});
+var AUTH=null,ME=null,CTX=null,READY=!MT;
+
+(function(){var c=document.createElement("style");c.textContent=
+".acct{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:8px 14px;margin-bottom:12px;font-size:13.5px}"+
+".mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}@media(max-width:640px){.mgrid{grid-template-columns:1fr}}"+
+".lgw{min-height:80vh;display:flex;align-items:center;justify-content:center;padding:16px}.lgc{width:100%;max-width:380px}";
+document.head.appendChild(c)})();
+
+/* ---------- Firebase REST সাহায্যকারী ---------- */
+function fbReq(url,opts){return fetch(url,opts).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+if(!r.ok){var m=j&&j.error;m=m&&(m.message||m);throw new Error(typeof m==="string"?m:("HTTP "+r.status))}return j})})}
+function authCall(ep,body){return fbReq(FB_AUTH_URL+"/accounts:"+ep+"?key="+encodeURIComponent(FB_API_KEY),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
+function saveAuth(){try{if(AUTH)localStorage.setItem("mdash-auth",JSON.stringify(AUTH));else localStorage.removeItem("mdash-auth")}catch(e){}}
+function loadAuth(){try{AUTH=JSON.parse(localStorage.getItem("mdash-auth")||"null")}catch(e){AUTH=null}}
+function setAuth(j){AUTH={uid:j.localId||j.user_id,email:j.email||(AUTH&&AUTH.email)||"",idToken:j.idToken||j.id_token,refresh:j.refreshToken||j.refresh_token,exp:Date.now()+(+(j.expiresIn||j.expires_in))*1000};saveAuth()}
+function tok(){if(!AUTH)return Promise.reject(new Error("NOAUTH"));if(Date.now()<AUTH.exp-120000)return Promise.resolve(AUTH.idToken);
+return fbReq(FB_TOKEN_URL+"?key="+encodeURIComponent(FB_API_KEY),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(AUTH.refresh)}).then(function(j){var e=AUTH.email;setAuth(j);AUTH.email=e;return AUTH.idToken})}
+function dbRoot(){return DB_URL.replace(/\/$/,"")}
+function dbGet(p){return tok().then(function(t){return fbReq(dbRoot()+"/"+p+".json?auth="+encodeURIComponent(t))})}
+function dbPatchRoot(b){return tok().then(function(t){return fbReq(dbRoot()+"/.json?auth="+encodeURIComponent(t),{method:"PATCH",body:JSON.stringify(b)})})}
+function aerr(e){var m=String(e&&e.message||e),T=[["INVALID_LOGIN_CREDENTIALS","ইমেইল বা পাসওয়ার্ড ভুল।"],["INVALID_PASSWORD","ইমেইল বা পাসওয়ার্ড ভুল।"],["EMAIL_NOT_FOUND","ইমেইল বা পাসওয়ার্ড ভুল।"],["USER_DISABLED","এই অ্যাকাউন্ট বন্ধ করা আছে।"],["EMAIL_EXISTS","এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে।"],["INVALID_EMAIL","ইমেইল ঠিক নয়।"],["WEAK_PASSWORD","পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন।"],["TOO_MANY_ATTEMPTS","অনেকবার ভুল হয়েছে, একটু পরে চেষ্টা করুন।"],["NOACCESS","আপনার অ্যাকসেস নেই বা বন্ধ করা হয়েছে।"],["MERCHANT_OFF","এই মার্চেন্ট অ্যাকাউন্ট বন্ধ আছে।"],["Permission denied","অনুমতি নেই। Firebase Rules ঠিক আছে কিনা দেখুন।"],["Failed to fetch","ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না।"]];
+for(var i=0;i<T.length;i++)if(m.indexOf(T[i][0])>-1)return T[i][1];return m}
+/* নতুন ইউজারের Firebase অ্যাকাউন্ট খোলে। ইমেইল আগে থেকে থাকলে একই পাসওয়ার্ড মিললে সেটাই ব্যবহার করে (আগের ব্যর্থ চেষ্টা আবার করার জন্য) */
+function mkUser(email,pw){return authCall("signUp",{email:email,password:pw,returnSecureToken:false}).then(function(j){return j.localId}).catch(function(e){
+if(String(e.message).indexOf("EMAIL_EXISTS")<0)throw e;return authCall("signInWithPassword",{email:email,password:pw,returnSecureToken:true}).then(function(j){var uid=j.localId;
+/* অ্যাকাউন্টটি যদি আগেই কোনো মার্চেন্টে বসানো থাকে (বা পড়ার অনুমতি না থাকে) তাহলে নতুন করে বসানো যাবে না */
+return dbGet("users/"+uid).then(function(u){if(u)throw 0;return uid})}).catch(function(){throw new Error("EMAIL_EXISTS")})})}
+
+/* ---------- লগইন স্ক্রিন ---------- */
+var LASTEMAIL="";
+function showLogin(msg){READY=false;stopSync();var n=document.getElementById("nav");n.innerHTML="";n.style.display="none";
+document.getElementById("main").innerHTML='<div class="lgw"><div class="card lgc"><h1 style="margin-top:0">মার্চেন্ট প্যানেল</h1><p class="sub">লগইন করুন</p><label>Email<input id="lge" type="email" autocomplete="username"></label><label>Password<input id="lgp" type="password" autocomplete="current-password"></label><div id="lgm" class="nwarn" style="'+(msg?"":"display:none")+'">'+esc(msg||"")+'</div><button class="btn nbtn" id="lgb">Login</button></div></div>';
+var e=document.getElementById("lge"),p=document.getElementById("lgp"),b=document.getElementById("lgb"),m=document.getElementById("lgm");e.value=LASTEMAIL;
+function submit(){var em=e.value.trim().toLowerCase();LASTEMAIL=em;if(!em||!p.value){m.style.display="block";m.textContent="ইমেইল ও পাসওয়ার্ড দিন।";return}
+b.style.opacity=.6;authCall("signInWithPassword",{email:em,password:p.value,returnSecureToken:true}).then(function(j){setAuth(j);AUTH.email=em;return boot()}).catch(function(err){AUTH=null;saveAuth();showLogin(aerr(err))})}
+b.onclick=submit;p.onkeydown=e.onkeydown=function(ev){if(ev.key==="Enter")submit()};(e.value?p:e).focus()}
+function stopSync(){clearTimeout(PT);PT=null;if(ES){ES.close();ES=null}clearTimeout(EST);DBON=false;DBL={};PUSHING=false;PULLQ=false;clearTimeout(DBSQ);DBSQ=null}
+function logout(msg){stopSync();AUTH=null;ME=null;CTX=null;saveAuth();showLogin(msg)}
+function startAuth(){loadAuth();if(!AUTH){showLogin();return}
+document.getElementById("main").innerHTML='<div class="empty">লোড হচ্ছে…</div>';
+boot().catch(function(e){var bad=/NOACCESS|MERCHANT_OFF|INVALID|TOKEN|USER_NOT_FOUND|USER_DISABLED|Permission|HTTP 40[13]/.test(String(e.message));
+if(bad){AUTH=null;saveAuth();showLogin(aerr(e))}else{document.getElementById("main").innerHTML='<div class="empty">'+esc(aerr(e))+'</div>';setTimeout(startAuth,5000)}})}
+function boot(){return dbGet("users/"+AUTH.uid).then(function(u){if(!u||u.active!==true)throw new Error("NOACCESS");ME=u;
+if(u.role==="master"){return enterMaster()}
+return dbGet("merchants/"+u.merchantId+"/meta").then(function(m){if(!m||m.active!==true)throw new Error("MERCHANT_OFF");enterMerchant(u.merchantId,m.name,u.role)})})}
+function navShow(){var n=document.getElementById("nav");n.style.display=""}
+function enterMaster(){stopSync();CTX=null;KEY="merchant-dash-master";S=load();navShow();VIEWS=VIEWS_ALL.filter(function(v){return v[0]==="master"});view="master";sel=null;READY=true;try{HS=null;history.replaceState(null,"","#master")}catch(e){}render()}
+function enterMerchant(mid,name,role){stopSync();CTX={mid:mid,name:name,role:role};KEY="merchant-dash-v1:"+mid;var had=null;try{had=localStorage.getItem(KEY)}catch(e){}
+S=load();if(!had){S.products=[];S.orders=[]}   /* নতুন মার্চেন্ট খালি ডেটা দিয়ে শুরু করে (ডেমো প্রোডাক্ট ছাড়া) */
+var hide=ME.role==="master"?[]:(ROLE_HIDE[role]||[]);
+VIEWS=VIEWS_ALL.filter(function(v){if(v[0]==="master")return ME.role==="master";return hide.indexOf(v[0])<0});
+navShow();view="dash";sel=null;READY=true;try{HS=null;history.replaceState(null,"","#dash")}catch(e){}render();dbStart()}
+function acctBar(){if(!MT||!ME)return"";var imp=ME.role==="master"&&CTX;
+return'<div class="acct"><span>'+(CTX?'<b>'+esc(CTX.name)+'</b> · ':'')+esc(ME.name||AUTH.email)+' <small>('+ROLE_BN[ME.role]+')</small></span><span class="acts">'+(imp?'<button class="btn g sm" data-tomaster="1">← মাস্টার প্যানেল</button>':'')+'<button class="btn g sm" data-pw="1">পাসওয়ার্ড বদলান</button><button class="btn dl sm" data-logout="1">লগআউট</button></span></div>'}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-logout],[data-tomaster],[data-pw]");if(!t)return;if(t.dataset.logout)logout();else if(t.dataset.tomaster)enterMaster();else pwDlg()});
+function pwDlg(){var d=document.getElementById("dlg");function close(){d.style.display="none";d.innerHTML=""}
+d.innerHTML='<div class="dbox" role="dialog" aria-modal="true"><h2 style="margin:0 0 10px">পাসওয়ার্ড বদলান</h2><label>নতুন পাসওয়ার্ড (কমপক্ষে ৬)<input id="npw" type="password" autocomplete="new-password"></label><div id="npm" class="sub"></div><div class="acts" style="justify-content:flex-end"><button class="btn g" id="npc">ফিরে যান</button><button class="btn" id="npo">পাসওয়ার্ড সেভ করুন</button></div></div>';d.style.display="flex";
+document.getElementById("npc").onclick=close;
+document.getElementById("npo").onclick=function(){var p=document.getElementById("npw").value,m=document.getElementById("npm");if(p.length<6){m.textContent="কমপক্ষে ৬ অক্ষর দিন।";return}
+tok().then(function(t){return authCall("update",{idToken:t,password:p,returnSecureToken:true})}).then(function(j){var em=AUTH.email;setAuth(j);AUTH.email=em;close();toast("পাসওয়ার্ড বদলানো হয়েছে।")}).catch(function(e){m.textContent=aerr(e)})}}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
+function slugOf(n){return(n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,24)||"m")+"-"+Math.random().toString(36).slice(2,6)}
+
+/* ---------- মাস্টার প্যানেল ---------- */
+var MLIST=null;
+function vMaster(){return'<h1>মাস্টার প্যানেল</h1><p class="sub">এখান থেকে নতুন মার্চেন্ট খুলুন, চালু বা বন্ধ করুন, আর তাদের ড্যাশবোর্ড খুলে দেখুন।</p>'+
+'<div class="card"><h2>নতুন মার্চেন্ট</h2><div class="mgrid"><label>মার্চেন্টের নাম<input id="mn" placeholder="Vibse Store" maxlength="60"></label><label>মালিকের নাম<input id="mo" maxlength="60"></label><label>মালিকের ইমেইল<input id="mem" type="email" autocomplete="off"></label><label>মালিকের পাসওয়ার্ড (কমপক্ষে ৬)<input id="mp" type="text" autocomplete="off"></label></div><button class="btn" id="mc">মার্চেন্ট তৈরি করুন</button><div id="mmsg" class="sub" style="margin-top:10px"></div></div>'+
+'<div class="card"><div class="ch"><h2>সব মার্চেন্ট</h2></div><div id="ml"><div class="empty">লোড হচ্ছে…</div></div></div>'}
+function drawMaster(){var el=document.getElementById("ml");if(!el)return;
+var l=Object.keys(MLIST||{}).map(function(k){var x=MLIST[k];x.id=k;return x}).sort(function(a,b){return(b.createdAt||0)-(a.createdAt||0)});
+el.innerHTML=l.length?'<div class="wrap"><table style="min-width:0"><tr><th>মার্চেন্টের নাম</th><th>মালিকের ইমেইল</th><th>স্ট্যাটাস</th><th></th></tr>'+l.map(function(x){return'<tr><td><b>'+esc(x.name)+'</b><br><small>'+(x.createdAt?fmtF(x.createdAt):"")+'</small></td><td>'+esc(x.ownerEmail||"—")+'</td><td><span class="ag '+(x.active?"ok":"er")+'">'+(x.active?"চালু আছে":"বন্ধ আছে")+'</span></td><td><div class="acts"><button class="btn g sm" data-mopen="'+esc(x.id)+'">মার্চেন্ট খুলুন</button><button class="btn g sm" data-mtog="'+esc(x.id)+'">'+(x.active?"অ্যাকাউন্ট বন্ধ করুন":"অ্যাকাউন্ট চালু করুন")+'</button><button class="btn g sm" data-mrst="'+esc(x.id)+'">পাসওয়ার্ড রিসেট ইমেইল</button></div></td></tr>'}).join("")+'</table></div>':'<div class="empty">এখনো কোনো মার্চেন্ট নেই।</div>'}
+function loadMaster(){dbGet("merchantList").then(function(m){MLIST=m||{};drawMaster()}).catch(function(e){var el=document.getElementById("ml");if(el)el.innerHTML='<div class="empty">'+esc(aerr(e))+'</div>'})}
+function bindMaster(){loadMaster();var msg=function(t,bad){var m=document.getElementById("mmsg");if(m){m.textContent=t;m.style.color=bad?"var(--er)":"var(--ok)"}};
+document.getElementById("mc").onclick=function(){var n=val("mn"),o=val("mo"),em=val("mem").toLowerCase(),pw=document.getElementById("mp").value.trim();
+if(!n||!o||!/^\S+@\S+\.\S+$/.test(em)||pw.length<6){msg("সব ঘর পূরণ করুন (পাসওয়ার্ড কমপক্ষে ৬ অক্ষর)।",1);return}
+msg("তৈরি হচ্ছে…");
+mkUser(em,pw).then(function(uid){var mid=slugOf(n),now=Date.now(),b={};
+b["merchants/"+mid+"/meta"]={name:n,active:true,createdAt:now,ownerUid:uid};
+b["merchants/"+mid+"/team/"+uid]={email:em,name:o,role:"owner",active:true,createdAt:now};
+b["users/"+uid]={email:em,name:o,role:"owner",merchantId:mid,active:true,createdAt:now};
+b["merchantList/"+mid]={name:n,active:true,ownerEmail:em,createdAt:now};
+return dbPatchRoot(b)}).then(function(){["mn","mo","mem","mp"].forEach(function(i){document.getElementById(i).value=""});msg("মার্চেন্ট তৈরি হয়েছে। মালিক এই ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।");loadMaster()}).catch(function(e){msg(aerr(e),1)})};
+document.getElementById("ml").onclick=function(ev){var b=ev.target.closest("button");if(!b||!MLIST)return;var id=b.dataset.mopen||b.dataset.mtog||b.dataset.mrst,x=MLIST[id];if(!x)return;
+if(b.dataset.mopen){enterMerchant(id,x.name,"master")}
+else if(b.dataset.mtog){var on=!x.active,p={};p["merchantList/"+id+"/active"]=on;p["merchants/"+id+"/meta/active"]=on;dbPatchRoot(p).then(function(){x.active=on;drawMaster()}).catch(function(e){toast(aerr(e))})}
+else if(b.dataset.mrst){authCall("sendOobCode",{requestType:"PASSWORD_RESET",email:x.ownerEmail}).then(function(){toast("রিসেট ইমেইল পাঠানো হয়েছে।")}).catch(function(e){toast(aerr(e))})}}}
+
+/* ---------- টিম ও ইউজার (মালিক / অ্যাডমিন / মাস্টার) ---------- */
+var TEAM=null;
+function vTeam(){return'<h1>টিম ও ইউজার</h1><p class="sub">আপনার ড্যাশবোর্ডে কারা ঢুকতে পারবে তা এখান থেকে ঠিক করুন।</p>'+
+'<div class="card"><h2>নতুন ইউজার</h2><div class="mgrid"><label>ইউজারের নাম<input id="tnm" maxlength="60"></label><label>ইউজারের ইমেইল<input id="tem" type="email" autocomplete="off"></label><label>পাসওয়ার্ড (কমপক্ষে ৬)<input id="tpw" type="text" autocomplete="off"></label><label>ইউজারের রোল<select id="trl"><option value="user">ইউজার</option><option value="admin">অ্যাডমিন</option></select></label></div><button class="btn" id="tc">ইউজার যোগ করুন</button><div id="tmsg" class="sub" style="margin-top:10px"></div></div>'+
+'<div class="card"><div class="ch"><h2>টিম ও ইউজার</h2></div><div id="tlist"><div class="empty">লোড হচ্ছে…</div></div></div>'}
+function drawTeam(){var el=document.getElementById("tlist");if(!el)return;
+var l=Object.keys(TEAM||{}).map(function(k){var x=TEAM[k];x.id=k;return x}).sort(function(a,b){return(a.createdAt||0)-(b.createdAt||0)});
+el.innerHTML=l.length?'<div class="wrap"><table style="min-width:0"><tr><th>ইউজারের নাম</th><th>ইউজারের রোল</th><th>স্ট্যাটাস</th><th></th></tr>'+l.map(function(x){var own=x.role==="owner"||x.id===AUTH.uid;
+return'<tr><td><b>'+esc(x.name||"—")+'</b><br><small>'+esc(x.email)+'</small></td><td>'+(own?esc(ROLE_BN[x.role]||x.role):'<select data-trole="'+esc(x.id)+'" style="margin:0"><option value="user"'+(x.role==="user"?" selected":"")+'>ইউজার</option><option value="admin"'+(x.role==="admin"?" selected":"")+'>অ্যাডমিন</option></select>')+'</td><td><span class="ag '+(x.active?"ok":"er")+'">'+(x.active?"চালু আছে":"বন্ধ আছে")+'</span></td><td><div class="acts">'+(own?'':'<button class="btn g sm" data-ttog="'+esc(x.id)+'">'+(x.active?"অ্যাকাউন্ট বন্ধ করুন":"অ্যাকাউন্ট চালু করুন")+'</button>')+'<button class="btn g sm" data-trst="'+esc(x.id)+'">পাসওয়ার্ড রিসেট ইমেইল</button></div></td></tr>'}).join("")+'</table></div>':'<div class="empty">এখনো কোনো ইউজার নেই।</div>'}
+function bindTeam(){var base="merchants/"+CTX.mid+"/team";
+dbGet(base).then(function(t){TEAM=t||{};drawTeam()}).catch(function(e){var el=document.getElementById("tlist");if(el)el.innerHTML='<div class="empty">'+esc(aerr(e))+'</div>'});
+var msg=function(t,bad){var m=document.getElementById("tmsg");if(m){m.textContent=t;m.style.color=bad?"var(--er)":"var(--ok)"}};
+document.getElementById("tc").onclick=function(){var n=val("tnm"),em=val("tem").toLowerCase(),pw=document.getElementById("tpw").value.trim(),r=document.getElementById("trl").value;
+if(!n||!/^\S+@\S+\.\S+$/.test(em)||pw.length<6){msg("সব ঘর পূরণ করুন (পাসওয়ার্ড কমপক্ষে ৬ অক্ষর)।",1);return}
+msg("যোগ হচ্ছে…");
+mkUser(em,pw).then(function(uid){var now=Date.now(),b={};
+b["users/"+uid]={email:em,name:n,role:r,merchantId:CTX.mid,active:true,createdAt:now};
+b[base+"/"+uid]={email:em,name:n,role:r,active:true,createdAt:now};
+return dbPatchRoot(b).then(function(){TEAM=TEAM||{};TEAM[uid]={email:em,name:n,role:r,active:true,createdAt:now};drawTeam()})}).then(function(){["tnm","tem","tpw"].forEach(function(i){document.getElementById(i).value=""});msg("ইউজার যোগ হয়েছে। এই ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।")}).catch(function(e){msg(aerr(e),1)})};
+var L=document.getElementById("tlist");
+L.onclick=function(ev){var b=ev.target.closest("button");if(!b||!TEAM)return;var id=b.dataset.ttog||b.dataset.trst,x=TEAM[id];if(!x)return;
+if(b.dataset.ttog){var on=!x.active,p={};p["users/"+id+"/active"]=on;p[base+"/"+id+"/active"]=on;dbPatchRoot(p).then(function(){x.active=on;drawTeam()}).catch(function(e){toast(aerr(e))})}
+else{authCall("sendOobCode",{requestType:"PASSWORD_RESET",email:x.email}).then(function(){toast("রিসেট ইমেইল পাঠানো হয়েছে।")}).catch(function(e){toast(aerr(e))})}};
+L.onchange=function(ev){var s=ev.target.closest("[data-trole]");if(!s||!TEAM)return;var id=s.dataset.trole,p={};p["users/"+id+"/role"]=s.value;p[base+"/"+id+"/role"]=s.value;
+dbPatchRoot(p).then(function(){TEAM[id].role=s.value;toast("রোল বদলানো হয়েছে।")}).catch(function(e){toast(aerr(e));drawTeam()})}}
+
+/* ===================== শেয়ার্ড ক্লাউড সিঙ্ক =====================
+   ▸ লগইন চালু থাকলে প্রতি মার্চেন্টের ডেটা merchants/{mid}/data এ যায় এবং সব ইউজারের কাছে পৌঁছায়।
+   ▸ DB_LOCAL: এই তালিকার ডেটা শুধু নিজের ডিভাইসে থাকে (ভাষা, থিম, কুরিয়ার কী, আনডু তথ্য)। */
+var DB_LOCAL=["lang","theme","courier","lastBulk","lastImp"];
+var DB_COLL={orders:function(o){return"o"+o.id},products:function(p){return"p"+p.id},moves:function(m){return"m"+m.t+"_"+m.sku+"_"+m.d},rcvBad:function(b){return"b"+b.k}};
+var DB_MAP=["black"],DB_ONE=["next","rcvLen","lead","cover"];
+var DBL={},PT=null,PUSHING=false,PULLQ=false,DBON=false,DBERR=false,DBSQ=null,ES=null,EST=null,DBLISTEN=false;
+function dbU(){var b=dbRoot()+(CTX?"/merchants/"+CTX.mid+"/data":"")+"/.json",t=MT?(AUTH&&AUTH.idToken):DB_AUTH;return b+(t?"?auth="+encodeURIComponent(t):"")}
+function dbTok(){return MT?tok():Promise.resolve()}
+function dbK(k){return String(k).replace(/[.$#\[\]\/]/g,"_")}
+/* Firebase খালি array/null বাদ দেয় ও key সাজায়, তাই তুলনার আগে দুই দিককে একই রূপে আনা হয় */
+function cn(v){if(v===undefined||v===null)return undefined;
+if(Array.isArray(v)){var a=v.map(cn);return a.length?a:undefined}
+if(typeof v==="object"){var o={},n=0;Object.keys(v).sort().forEach(function(x){var c=cn(v[x]);if(c!==undefined){o[x]=c;n++}});return n?o:undefined}
+return v}
+function cs(v){var c=cn(v);return c===undefined?"":JSON.stringify(c)}
+function dbFlat(st){var f={};
+Object.keys(DB_COLL).forEach(function(c){(st[c]||[]).forEach(function(x){if(x&&typeof x==="object")f[c+"/"+dbK(DB_COLL[c](x))]=x})});
+DB_MAP.forEach(function(c){var m=st[c]||{};Object.keys(m).forEach(function(k){f[c+"/"+dbK(k)]=m[k]})});
+DB_ONE.forEach(function(c){if(st[c]!=null)f[c]=st[c]});
+return f}
+function dbSig(f){var s={};Object.keys(f).forEach(function(k){s[k]=cs(f[k])});return s}
+function dbSame(a,b){var ka=Object.keys(a),kb=Object.keys(b);if(ka.length!==kb.length)return false;return ka.every(function(k){return a[k]===b[k]})}
+function dbFail(e){var m=String(e&&e.message||e);
+if(MT&&/HTTP 40[13]|Permission|NOAUTH|INVALID_REFRESH|TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED/.test(m)){if(AUTH||ME)logout("আপনার অ্যাকসেস বন্ধ করা হয়েছে বা সেশন শেষ। আবার লগইন করুন।");return}
+if(!DBERR){DBERR=true;toast("ক্লাউড সিঙ্ক হচ্ছে না: "+aerr(e))}setTimeout(function(){if(MT&&!CTX)return;DBON?dbPush():dbPull()},15000)}
+function dbPush(){if(!DB_URL||!DBON)return;clearTimeout(PT);PT=setTimeout(dbPushNow,400)}
+function dbPushNow(){PT=null;if(MT&&!CTX)return;if(PUSHING){PT=setTimeout(dbPushNow,400);return}
+var cur=dbFlat(S),sig=dbSig(cur),body={},n=0,k;
+for(k in sig){if(sig[k]!==DBL[k]){body[k]=cur[k];n++}}
+for(k in DBL){if(!(k in sig)){body[k]=null;n++}}
+if(!n)return;PUSHING=true;
+dbTok().then(function(){return fetch(dbU(),{method:"PATCH",body:JSON.stringify(body)})}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);DBL=sig;DBERR=false}).catch(dbFail).then(function(){PUSHING=false;if(PULLQ){PULLQ=false;dbPull()}})}
+function dbPull(){if(!DB_URL)return;if(MT&&!CTX)return;if(PT||PUSHING){PULLQ=true;return}
+dbTok().then(function(){return fetch(dbU())}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(R){
+if(PT||PUSHING){PULLQ=true;return}
+DBERR=false;var first=!DBON;DBON=true;
+if(R==null){dbPushNow();if(first)toast("ক্লাউড সিঙ্ক চালু হয়েছে।");return}
+dbApply(R);if(first)toast("ক্লাউড সিঙ্ক চালু হয়েছে।")}).catch(dbFail)}
+function dbApply(R){var st={};
+Object.keys(DB_COLL).forEach(function(c){var m=R[c]||{},l=[];Object.keys(m).forEach(function(k){if(m[k]&&typeof m[k]==="object")l.push(m[k])});st[c]=l});
+st.orders.forEach(function(o){o.items=o.items||[];o.history=o.history||[]});
+st.orders.sort(function(a,b){return a.id-b.id});st.products.sort(function(a,b){return a.id-b.id});
+st.moves.sort(function(a,b){return a.t-b.t});st.rcvBad.sort(function(a,b){return a.t-b.t});
+DB_MAP.forEach(function(c){st[c]=R[c]||{}});
+DB_ONE.forEach(function(c){if(R[c]!=null)st[c]=R[c]});
+var sig=dbSig(dbFlat(st));if(dbSame(sig,DBL))return;
+var ns={};DB_LOCAL.forEach(function(k){if(S[k]!==undefined)ns[k]=S[k]});
+Object.keys(st).forEach(function(k){ns[k]=st[k]});
+Object.keys(S).forEach(function(k){if(!(k in ns))ns[k]=S[k]});
+var mx=ns.orders.reduce(function(a,o){return Math.max(a,+o.id||0)},0);
+ns.next=Math.max(+ns.next||0,+S.next||0,mx+1);
+S=ns;DBL=sig;
+try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+dbSoft()}
+/* অন্য কেউ কিছু বদলালে স্ক্রিন নিজে আপডেট হয়; আপনি টাইপ করার মাঝখানে হলে অপেক্ষা করে */
+function dbSoft(){clearTimeout(DBSQ);DBSQ=null;
+if(["dash","orders","track","cust","fin","inv"].indexOf(view)<0)return;
+var a=document.activeElement,d=document.getElementById("dlg"),m=document.getElementById("main");
+if((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&m&&m.contains(a))||(d&&d.innerHTML.trim()&&d.style.display!=="none")){DBSQ=setTimeout(dbSoft,3000);return}
+render()}
+function dbStream(){if(ES){ES.close();ES=null}clearTimeout(EST);
+try{ES=new EventSource(dbU());var t,kick=function(){clearTimeout(t);t=setTimeout(dbPull,200)};
+ES.addEventListener("put",kick);ES.addEventListener("patch",kick);
+ES.addEventListener("auth_revoked",function(){dbRestream(1000)});ES.addEventListener("cancel",function(){dbRestream(1000)});
+ES.onerror=function(){if(ES)ES.close();dbRestream(5000)};
+EST=setTimeout(function(){dbRestream(0)},40*60*1000)}catch(e){}}
+function dbRestream(ms){clearTimeout(EST);EST=setTimeout(function(){if(MT&&!CTX)return;dbTok().then(dbStream).catch(function(){dbRestream(15000)})},ms)}
+function dbStart(){if(!DB_URL)return;dbPull();dbTok().then(dbStream).catch(function(){});
+if(!DBLISTEN){DBLISTEN=true;document.addEventListener("visibilitychange",function(){if(!document.hidden)dbPull()});window.addEventListener("online",dbPull)}}
+
+if(MT){startAuth()}else{render();dbStart()}
 </script>
 </body>
 </html>
