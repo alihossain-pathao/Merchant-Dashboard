@@ -291,7 +291,7 @@ function fmt(t){return new Date(t).toLocaleString(S.lang==="en"?"en-GB":"bn-BD",
 function toast(m){var e=document.getElementById("toast");e.textContent=m;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2600)}
 var HS=null;
 function hpush(v){try{var st={v:v,s:sel||null};if(HS&&HS.v===st.v&&HS.s===st.s)return;history.pushState(st,"","#"+v);HS=st}catch(e){}}
-function go(v){view=v;hpush(v);render()}
+function go(v){if(!VIEWS.some(function(x){return x[0]===v}))return;view=v;hpush(v);render()}
 window.addEventListener("popstate",function(e){var st=e.state&&e.state.v?e.state:{v:location.hash.slice(1),s:null};if(!VIEWS.some(function(x){return x[0]===st.v}))return;
 var d=document.getElementById("dlg");if(d){d.style.display="none";d.innerHTML=""}
 view=st.v;if(st.s)sel=st.s;HS={v:st.v,s:st.s||null};render();window.scrollTo(0,0)});
@@ -362,7 +362,8 @@ document.title=tr("মার্চেন্ট ড্যাশবোর্ড");
 obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 document.addEventListener("click",function(e){var l=e.target.closest("[data-lang]");if(l&&l.dataset.lang!==S.lang){S.lang=l.dataset.lang;save();render()}});
 function dk(){return S.theme?S.theme==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches}
-function applyTheme(){var r=document.documentElement;if(S.theme)r.setAttribute("data-theme",S.theme);else r.removeAttribute("data-theme")}
+function canDel(){return!(MT&&ME&&ME.role==="user")}
+function applyTheme(){document.body.classList.toggle("nodel",!canDel());var r=document.documentElement;if(S.theme)r.setAttribute("data-theme",S.theme);else r.removeAttribute("data-theme")}
 document.addEventListener("click",function(e){if(e.target.closest("[data-theme-t]")){S.theme=dk()?"light":"dark";save();render()}});
 function render(){if(MT&&!READY)return;if(view!=="rcv")camStop();applyTheme();
 document.getElementById("nav").innerHTML='<div class="brand"><span class="mk">'+ic("box")+'</span><span>মার্চেন্ট প্যানেল<small>অর্ডার, স্টক ও ট্র্যাকিং</small></span></div>'+VIEWS.map(function(v){return '<button data-v="'+v[0]+'" class="'+(v[0]===view?"on":"")+'">'+ic(v[0])+'<span>'+v[1]+'</span></button>'}).join("")+(MT&&ME?'<div class="navacct"><button data-pw="1">'+ic("pw")+'<span>পাসওয়ার্ড বদলান</span></button><button data-logout="1" class="out">'+ic("out")+'<span>লগআউট</span></button></div>':'');
@@ -548,15 +549,15 @@ function advance(id){var o=getO(id);if(!o)return;if(o.courier==="Pathao"&&o.tid)
 function ask(html,label,fn){var d=document.getElementById("dlg");function close(){d.style.display="none";d.innerHTML="";document.removeEventListener("keydown",kd)}function kd(e){if(e.key==="Escape")close()}
 d.innerHTML='<div class="dbox" role="alertdialog" aria-modal="true"><p>'+html+'</p><div class="acts" style="justify-content:flex-end"><button class="btn g" id="dn">না, থাক</button><button class="btn er" id="dy">'+label+'</button></div></div>';d.style.display="flex";document.addEventListener("keydown",kd);
 document.getElementById("dn").onclick=close;d.onclick=function(e){if(e.target===d)close()};document.getElementById("dy").onclick=function(){close();fn()};document.getElementById("dn").focus()}
-function removeOrders(ids){S.orders=S.orders.filter(function(o){if(ids.indexOf(o.id)<0)return true;if(!restocked(o.status)&&o.status!=="Delivered")adj(o,o.status,"Returned");return false});
+function removeOrders(ids){if(!canDel())return;S.orders=S.orders.filter(function(o){if(ids.indexOf(o.id)<0)return true;if(!restocked(o.status)&&o.status!=="Delivered")adj(o,o.status,"Returned");return false});
 if(S.lastBulk)S.lastBulk=S.lastBulk.filter(function(i){return ids.indexOf(i)<0});if(ids.indexOf(sel)>-1)sel=null;save();render()}
-function delOrder(id){var o=getO(id);if(!o)return;
+function delOrder(id){if(!canDel())return;var o=getO(id);if(!o)return;
 ask('মুছে ফেলবেন? অর্ডার #'+o.id+' ('+esc(o.name)+')<br>'+(o.status==="Delivered"?'ডেলিভারড অর্ডার, স্টক ফেরত যাবে না।':restocked(o.status)?'':'স্টক ফেরত যাবে।')+(o.tid?'<br><span class="low">এটি কুরিয়ারে পাঠানো হয়েছে (ID: '+esc(o.tid)+')। এখান থেকে মুছলে কুরিয়ারের অর্ডার ক্যানসেল হয় না, সেটা কুরিয়ার প্যানেল থেকে আলাদা করে ক্যানসেল করুন।</span>':''),"মুছে ফেলুন",function(){removeOrders([id]);toast("অর্ডার #"+id+" মুছে ফেলা হয়েছে।")})}
-function delProd(id){var p=S.products.filter(function(x){return x.id===id})[0];if(!p)return;var n=S.orders.filter(function(o){return o.items.some(function(i){return i.sku===p.sku})}).length;
+function delProd(id){if(!canDel())return;var p=S.products.filter(function(x){return x.id===id})[0];if(!p)return;var n=S.orders.filter(function(o){return o.items.some(function(i){return i.sku===p.sku})}).length;
 ask('মুছে ফেলবেন? “'+esc(p.name)+'” ('+esc(p.sku)+')'+(n?'<br><span class="low">এই প্রোডাক্টের '+n+'টি অর্ডার আছে। অর্ডারগুলো থাকবে, কিন্তু রিটার্ন হলে এর স্টক আর ফিরবে না।</span>':''),"মুছে ফেলুন",function(){S.products=S.products.filter(function(x){return x.id!==id});save();toast("প্রোডাক্ট মুছে ফেলা হয়েছে।");render()})}
 function bulkLeft(){return(S.lastBulk||[]).filter(function(i){return getO(i)})}
 function undoBtn(){var n=bulkLeft().length;return n?'<button class="btn dl sm" data-undo="1" style="margin-right:10px">শেষ বাল্ক ব্যাচ আনডু করুন ('+n+')</button>':''}
-function undoBulk(){var ids=bulkLeft();if(!ids.length)return;var sent=ids.filter(function(i){return getO(i).tid}).length;
+function undoBulk(){if(!canDel())return;var ids=bulkLeft();if(!ids.length)return;var sent=ids.filter(function(i){return getO(i).tid}).length;
 ask('মুছে ফেলবেন? শেষ বাল্ক আপলোডের '+ids.length+'টি অর্ডার<br>স্টক ফেরত যাবে।'+(sent?'<br><span class="low">এর মধ্যে '+sent+'টি ইতোমধ্যে কুরিয়ারে গেছে। কুরিয়ার প্যানেল থেকে সেগুলো আলাদা করে ক্যানসেল করুন।</span>':''),"মুছে ফেলুন",function(){removeOrders(ids);S.lastBulk=[];save();render()})}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-del],[data-pdel],[data-sub],[data-undo],[data-f],[data-syncall],[data-sendall],[data-setst],[data-adv],[data-ret],[data-undoimp]");if(!t)return;var d=t.dataset;
 if(d.f!==undefined){flt=d.f;render()}
@@ -664,7 +665,7 @@ var sk=Object.keys(skip).map(function(v){return'“'+esc(v)+'” স্ট্য
 document.getElementById("ip").innerHTML='<b>'+ok.length+'টি অর্ডার ইমপোর্ট হয়েছে।</b>'+(dup?'<div>'+dup+'টি আগে থেকেই ছিল, তাই বাদ গেছে।</div>':'')+((sk.length||bad.length)?'<div class="low">'+sk.concat(bad.slice(0,20).map(esc)).join("<br>")+(bad.length>20?'<br>…':'')+'</div>':'')+'<div style="margin-top:10px">'+impUndoBtn()+'</div>';
 toast(ok.length+"টি অর্ডার ইমপোর্ট হয়েছে।")}
 function impUndoBtn(){var n=(S.lastImp||[]).filter(function(i){return getO(i)}).length;return n?'<button class="btn dl sm" data-undoimp="1">শেষ ইমপোর্ট আনডু করুন ('+n+')</button>':''}
-function undoImp(){var ids=(S.lastImp||[]).filter(function(i){return getO(i)});if(!ids.length)return;ask('মুছে ফেলবেন? শেষ ইমপোর্টের '+ids.length+'টি অর্ডার',"মুছে ফেলুন",function(){removeOrders(ids);S.lastImp=[];save();render()})}
+function undoImp(){if(!canDel())return;var ids=(S.lastImp||[]).filter(function(i){return getO(i)});if(!ids.length)return;ask('মুছে ফেলবেন? শেষ ইমপোর্টের '+ids.length+'টি অর্ডার',"মুছে ফেলুন",function(){removeOrders(ids);S.lastImp=[];save();render()})}
 function doIds(){if(!S.courier.connected){toast("কুরিয়ার কানেক্ট নেই।");return}var seen={},nw=[];S.orders.forEach(function(o){if(o.tid)seen[o.tid]=1});
 document.getElementById("ii").value.split(/[\s,;]+/).forEach(function(x){x=x.trim();if(x&&!seen[x]){seen[x]=1;nw.push({id:S.next++,name:"ইমপোর্টেড পার্সেল",phone:"",addr:"",district:"",cod:0,w:0.5,items:[],courier:"Pathao",tid:x,status:"Pending",imp:true,history:[{s:"Pending",t:Date.now(),raw:"ইমপোর্ট"}]})}});
 if(!nw.length){toast("নতুন কোনো ID পাওয়া যায়নি।");return}nw.forEach(function(o){S.orders.push(o)});S.lastImp=nw.map(function(o){return o.id});save();toast("কুরিয়ার থেকে স্ট্যাটাস আনা হচ্ছে…");
@@ -755,6 +756,7 @@ else if(d.rcvcsv)rcvCsv(d.rcvcsv);
 else if(d.rtab){RT.tab=d.rtab;drawRcv()}
 else if(d.rage){RT.age=d.rage;drawRcv()}
 else if(d.rtile)rcvDlg(d.rtile);
+else if((d.badx||d.badclr)&&!canDel()){}
 else if(d.badx){S.rcvBad=(S.rcvBad||[]).filter(function(b){return b.k!==d.badx});save();drawRcv()}
 else if(d.badclr){S.rcvBad=[];save();drawRcv()}
 else if(d.cam)camStart();
@@ -1066,7 +1068,9 @@ if(!MT)VIEWS=VIEWS_ALL.filter(function(v){return v[0]!=="team"&&v[0]!=="master"}
 var AUTH=null,ME=null,CTX=null,READY=!MT;
 
 (function(){var c=document.createElement("style");c.textContent=
-".acct{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:8px 14px;margin-bottom:12px;font-size:13.5px}"+
+".acct{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:8px 14px;margin-bottom:12px;font-size:13.5px;position:sticky;top:0;z-index:6;box-shadow:0 6px 16px rgba(16,26,44,.12)}"+
+"@media(max-width:820px){.acct{top:56px}}"+
+".nodel [data-del],.nodel [data-pdel],.nodel [data-undo],.nodel [data-undoimp],.nodel [data-badx],.nodel [data-badclr]{display:none!important}"+
 ".mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}@media(max-width:640px){.mgrid{grid-template-columns:1fr}}"+
 ".who{display:flex;gap:26px;flex-wrap:wrap}.wk{display:flex;flex-direction:column;line-height:1.3}.wk small{font-size:11.5px}.wk b{font-weight:600;font-size:14.5px}"+
 ".navacct{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--nv2);padding-top:8px}.navacct button:last-child{margin-top:0}.navacct .out{color:#ff9188}"+
@@ -1096,7 +1100,7 @@ return dbGet("users/"+uid).then(function(u){if(u)throw 0;return uid})}).catch(fu
 
 /* ---------- লগইন স্ক্রিন ---------- */
 var LASTEMAIL="";
-function showLogin(msg){READY=false;stopSync();var n=document.getElementById("nav");n.innerHTML="";n.style.display="none";
+function showLogin(msg){READY=false;stopSync();var n=document.getElementById("nav");n.innerHTML="";n.style.display="none";document.getElementById("main").style.margin="0 auto";
 document.getElementById("main").innerHTML='<div class="lgw"><div class="card lgc"><h1 style="margin-top:0">মার্চেন্ট প্যানেল</h1><p class="sub">লগইন করুন</p><label>Email<input id="lge" type="email" autocomplete="username"></label><label>Password<input id="lgp" type="password" autocomplete="current-password"></label><div id="lgm" class="nwarn" style="'+(msg?"":"display:none")+'">'+esc(msg||"")+'</div><button class="btn nbtn" id="lgb">Login</button></div></div>';
 var e=document.getElementById("lge"),p=document.getElementById("lgp"),b=document.getElementById("lgb"),m=document.getElementById("lgm");e.value=LASTEMAIL;
 function submit(){var em=e.value.trim().toLowerCase();LASTEMAIL=em;if(!em||!p.value){m.style.display="block";m.textContent="ইমেইল ও পাসওয়ার্ড দিন।";return}
@@ -1111,7 +1115,7 @@ if(bad){AUTH=null;saveAuth();showLogin(aerr(e))}else{document.getElementById("ma
 function boot(){return dbGet("users/"+AUTH.uid).then(function(u){if(!u||u.active!==true)throw new Error("NOACCESS");ME=u;
 if(u.role==="master"){return enterMaster()}
 return dbGet("merchants/"+u.merchantId+"/meta").then(function(m){if(!m||m.active!==true)throw new Error("MERCHANT_OFF");enterMerchant(u.merchantId,m.name,u.role)})})}
-function navShow(){var n=document.getElementById("nav");n.style.display=""}
+function navShow(){var n=document.getElementById("nav");n.style.display="";document.getElementById("main").style.margin=""}
 function enterMaster(){stopSync();CTX=null;KEY="merchant-dash-master";S=load();navShow();VIEWS=VIEWS_ALL.filter(function(v){return v[0]==="master"});view="master";sel=null;READY=true;try{HS=null;history.replaceState(null,"","#master")}catch(e){}render()}
 function enterMerchant(mid,name,role){stopSync();CTX={mid:mid,name:name,role:role};KEY="merchant-dash-v1:"+mid;var had=null;try{had=localStorage.getItem(KEY)}catch(e){}
 S=load();if(!had){S.products=[];S.orders=[]}   /* নতুন মার্চেন্ট খালি ডেটা দিয়ে শুরু করে (ডেমো প্রোডাক্ট ছাড়া) */
@@ -1120,7 +1124,7 @@ VIEWS=VIEWS_ALL.filter(function(v){if(v[0]==="master")return ME.role==="master";
 navShow();view="dash";sel=null;READY=true;try{HS=null;history.replaceState(null,"","#dash")}catch(e){}render();dbStart()}
 function acctBar(){if(!MT||!ME)return"";var imp=ME.role==="master"&&CTX,en=S.lang==="en",role=(CTX&&CTX.role!=="master"?CTX.role:ME.role);
 var w=function(l,v){return'<span class="wk"><small>'+l+'</small><b>'+v+'</b></span>'};
-return'<div class="acct"><span class="who">'+(CTX?w(en?"Merchant":"মার্চেন্ট",esc(CTX.name)):'')+w(role==="owner"?(en?"Owner name":"মালিকের নাম"):(en?"Name":"নাম"),esc(ME.name||AUTH.email))+w(en?"Role":"রোল",ROLE_BN[ME.role])+'</span><span class="acts">'+(imp?'<button class="btn g sm" data-tomaster="1">← মাস্টার প্যানেল</button>':'')+courBtn()+tbtn()+'</span></div>'}
+return'<div class="acct"><span class="who">'+(CTX?w(en?"Merchant":"মার্চেন্ট",esc(CTX.name)):'')+w(role==="owner"?(en?"Owner name":"মালিকের নাম"):(en?"Name":"নাম"),esc(ME.name||AUTH.email))+w(en?"Role":"রোল",ROLE_BN[ME.role])+'</span><span class="acts">'+courBtn()+tbtn()+'</span></div>'}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-logout],[data-tomaster],[data-pw]");if(!t)return;if(t.dataset.logout)logout();else if(t.dataset.tomaster)enterMaster();else pwDlg()});
 function pwDlg(){var d=document.getElementById("dlg");function close(){d.style.display="none";d.innerHTML=""}
 d.innerHTML='<div class="dbox" role="dialog" aria-modal="true"><h2 style="margin:0 0 10px">পাসওয়ার্ড বদলান</h2><label>নতুন পাসওয়ার্ড (কমপক্ষে ৬)<input id="npw" type="password" autocomplete="new-password"></label><div id="npm" class="sub"></div><div class="acts" style="justify-content:flex-end"><button class="btn g" id="npc">ফিরে যান</button><button class="btn" id="npo">পাসওয়ার্ড সেভ করুন</button></div></div>';d.style.display="flex";
