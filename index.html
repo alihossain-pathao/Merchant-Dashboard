@@ -281,6 +281,8 @@ html.navmin nav button{justify-content:center;padding-left:0;padding-right:0}}
 main,#main{max-width:none}
 .dg2 .card>svg,.dg2 .card div>svg[viewBox]:not([width]){max-height:280px}
 .brand:focus{outline:none}.brand:focus-visible .mk{outline:2px solid #ff8a50;outline-offset:3px}
+.mbi.ibo{padding:7px 9px;display:inline-flex;align-items:center;justify-content:center;line-height:0}.mbi.ibo svg{margin:0;width:17px;height:17px}
+.uiov{position:fixed;inset:0;background:rgba(8,14,26,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:300}.uic{max-width:420px;width:100%;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}.uic-msg{font-size:15px;line-height:1.6;margin-bottom:4px}.uic-acts{justify-content:flex-end;margin-top:16px;gap:8px}.uic-in{margin:10px 0 0;width:100%}
 </style>
 </head>
 <body>
@@ -311,7 +313,7 @@ function fmt(t){return new Date(t).toLocaleString(S.lang==="en"?"en-GB":"bn-BD",
 function toast(m){var e=document.getElementById("toast");e.textContent=tr(m);e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},2600)}
 var HS=null;
 function hpush(v){try{var st={v:v,s:sel||null};if(HS&&HS.v===st.v&&HS.s===st.s)return;history.pushState(st,"","#"+v);HS=st}catch(e){}}
-function go(v){if(!VIEWS.some(function(x){return x[0]===v}))return;view=v;hpush(v);render()}
+function go(v){if(!VIEWS.some(function(x){return x[0]===v}))return;if(view===v&&!sel)return;view=v;hpush(v);render()}
 window.addEventListener("popstate",function(e){var st=e.state&&e.state.v?e.state:{v:location.hash.slice(1),s:null};if(!VIEWS.some(function(x){return x[0]===st.v}))return;
 var d=document.getElementById("dlg");if(d){d.style.display="none";d.innerHTML=""}
 view=st.v;if(st.s)sel=st.s;HS={v:st.v,s:st.s||null};render();window.scrollTo(0,0)});
@@ -323,6 +325,7 @@ function tbtn(){var en=S.lang==="en";return '<button class="ibtn" data-theme-t="
 function topBar(){var c=S.courier,en=S.lang==="en";if(MT&&ME)return"";return '<div class="top"><span></span><span class="rt">'+(MT&&ME?'':tbtn())+(view==="master"?'':(c.connected?'<span class="pill">'+esc(c.name)+' কানেক্টেড</span>':'<button class="pill wa" data-go="cour">কুরিয়ার কানেক্ট নেই</button>'))+'</span></div>'}
 document.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
 var EN=[
+["বাতিলের কারণ (মার্চেন্ট দেখতে পাবে):","Cancellation reason (merchant can see):"],["বাতিলের কারণ","Cancellation reason"],["বাতিলের","Cancellation"],
 ["ড্যাশবোর্ড","Dashboard"],["নতুন অর্ডার","New order"],["অর্ডার","Orders"],["ইনভেন্টরি","Inventory"],["ট্র্যাকিং","Tracking"],["কাস্টমার","Customers"],["ফাইন্যান্স","Finance"],["বাল্ক আপলোড","Bulk upload"],["কুরিয়ার সেটিংস","Courier settings"],
 ["মার্চেন্ট প্যানেল","Merchant panel"],["অর্ডার, স্টক ও ট্র্যাকিং","Orders, stock and tracking"],["মার্চেন্ট ড্যাশবোর্ড","Merchant dashboard"],
 ["পেন্ডিং","Pending"],["পিকআপ হয়েছে","Picked up"],["ট্রানজিটে","In transit"],["ডেলিভারির পথে","Out for delivery"],["ডেলিভারড","Delivered"],["রিটার্ন পার্সেল","Returned parcels"],["রিটার্ন করুন","Mark as returned"],["রিটার্ন","Returned"],
@@ -374,7 +377,12 @@ var EN=[
 ["এই প্রোডাক্টের ","This product has "],["টি অর্ডার আছে। অর্ডারগুলো থাকবে, কিন্তু রিটার্ন হলে এর স্টক আর ফিরবে না।"," orders. They will stay, but stock will no longer come back on return."],
 ["শেষ বাল্ক ব্যাচ আনডু করুন","Undo last bulk batch"],["শেষ বাল্ক আপলোডের ","Last bulk upload: "],["টি অর্ডার"," orders"],["এর মধ্যে ","Of these, "],["টি ইতোমধ্যে কুরিয়ারে গেছে। কুরিয়ার প্যানেল থেকে সেগুলো আলাদা করে ক্যানসেল করুন।"," already went to the courier. Cancel them separately in the courier panel."],["শহর ও জোন নির্বাচন করুন।","Select a city and a zone."],["কালো টি-শার্ট (M)","Black T-shirt (M)"],["সাদা টি-শার্ট (L)","White T-shirt (L)"],["নেভি ক্যাপ","Navy cap"],["রহিম উদ্দিন","Rahim Uddin"],["মীরপুর ১০, ঢাকা","Mirpur 10, Dhaka"],["শেষ ৭ দিনের অর্ডার","Orders, last 7 days"],["স্ট্যাটাস বণ্টন","Status breakdown"],["রিটার্ন/বাতিল","Returned / cancelled"],["সমস্যায় আছে","Has issues"],["টাকার হিসাব","Money summary"],["ফাইন্যান্স দেখুন","Open finance"],["সব দেখুন","View all"],["রিটার্ন রিসিভের অবস্থা","Return receipt status"],["রিটার্ন রিসিভ খুলুন","Open return receive"],["কুরিয়ার সংযোগ","Courier connection"],["কুরিয়ারে পাঠানো বাকি","Awaiting send to courier"],["সর্বশেষ সিঙ্ক","Last sync"],["ইনভেন্টরি দেখুন","Open inventory"],["প্রথম অর্ডার তৈরি করুন","Create your first order"],["অর্ডার খুঁজুন, কুরিয়ারের লাইভ স্ট্যাটাস ও পুরো টাইমলাইন দেখুন","Find an order, see the live courier status and the full timeline"],["কুরিয়ারে যায়নি","Not sent"],["কুরিয়ার কোম্পানি","Courier"],["কুরিয়ারের সর্বশেষ স্ট্যাটাস","Latest courier status"],["অর্ডারের সময়","Ordered at"],["সর্বশেষ আপডেট","Last update"],["মোট সময়","Total time"],["সর্বশেষ চেক","Last checked"],["সাবটোটাল","Subtotal"],["ইমপোর্ট করা পার্সেল, প্রোডাক্টের তথ্য নেই।","Imported parcel, no product details."],["প্রথম ৫০টি দেখানো হচ্ছে।","Showing the first 50."],["কপি হয়েছে।","Copied."],["কপি করুন","Copy"],["কল করুন","Call"],[" মিনিট আগে"," min ago"],[" ঘণ্টা আগে"," h ago"],["এইমাত্র","just now"],[" ঘণ্টা"," h"],[" মিনিট"," min"],[" দিন"," d"],["বন্ধ করুন","Close"],["ফোন নম্বর","Phone number"],["মোট COD","Total COD"],["মূল স্ক্যান","Raw scan"],["সময়","Time"],["এই তালিকায় কোনো পার্সেল নেই।","No parcels in this list."],["এই কোডের সাথে কোনো অর্ডারের CID মেলেনি, তাই নাম, ফোন ও COD নেই। কুরিয়ারের স্ট্যাটাস আপডেট হলে বা হিস্ট্রি ইমপোর্টের পরে “আবার মেলান” চাপুন।","No order's CID matches this code, so there is no name, phone or COD. Press “Match again” after the courier status updates or after a history import."],["রিসিভ অগ্রগতি","Receipt progress"],["পার্সেল রিসিভ সম্পন্ন","parcels received"],["সবচেয়ে পুরনো রিসিভ বাকি","Oldest awaiting receipt"],["৭ দিনের বেশি বাকি","Pending over 7 days"],["এই সেশনের স্ক্যান","This session"],["সফল স্ক্যান","Successful"],["আগেই স্ক্যান","Duplicate"],["ব্যর্থ স্ক্যান","Failed"],["সাম্প্রতিক স্ক্যান","Recent scans"],["এখনো কোনো স্ক্যান করা হয়নি।","Nothing scanned yet."],["CID, নাম বা ফোন দিয়ে খুঁজুন","Search by CID, name or phone"],["সব বাকি","All"],["০–২ দিন","0–2 days"],["৩–৬ দিন","3–6 days"],["৭+ দিন","7+ days"],["কাস্টমার ও ফোন","Customer and phone"],["এই ফিল্টারে কিছু পাওয়া যায়নি।","Nothing found for this filter."],["এক্সপোর্ট করার মতো কোনো পার্সেল নেই।","No parcels to export."],["তালিকা CSV হিসেবে নামানো হয়েছে।","List downloaded as CSV."],["বারকোড স্ক্যান করুন বা CID লিখুন। CID-র শেষের কয়েকটি অক্ষর মিললেই পার্সেলটি রিসিভড ধরা হয়। যেগুলো স্ক্যান হয়নি সেগুলো “রিসিভ বাকি” তালিকায় থেকে যায়, তাই কোনো পার্সেল মিসিং হলে ধরা পড়ে।","Scan the barcode or type the CID. A parcel is marked received when the trailing characters of its CID match. Anything not scanned stays in the “Awaiting receipt” list, so a missing parcel gets caught."],["কত দিন বাকি","Days pending"],["আজই","Today"],[" দিন আগে"," days ago"],["CSV এক্সপোর্ট","Export CSV"],["মিলানোর অক্ষর সংখ্যা (শেষ থেকে)","Characters to match (from the end)"],["মিলানোর অক্ষর সংখ্যা ঠিক করা হয়েছে।","Match length updated."],["৪ থেকে ১২ এর মধ্যে দিন।","Enter a number between 4 and 12."],["এক্সপোর্ট করার মতো রিসিভ বাকি পার্সেল নেই।","No awaiting-receipt parcels to export."],["রিসিভ বাকি পার্সেল CSV হিসেবে নামানো হয়েছে।","Awaiting-receipt list downloaded as CSV."]
 ].sort(function(a,b){return b[0].length-a[0].length});
-function tr(s){if(S.lang!=="en"||!s)return s;if(EN.n!==EN.length){EN.sort(function(a,b){return b[0].length-a[0].length});EN.n=EN.length}for(var i=0;i<EN.length;i++){if(s.indexOf(EN[i][0])>-1)s=s.split(EN[i][0]).join(EN[i][1])}return s}
+var TRC=new Map();
+function tr(s){if(S.lang!=="en"||!s)return s;var c=TRC.get(s);if(c!==undefined)return c;
+if(EN.n!==EN.length){EN.sort(function(a,b){return b[0].length-a[0].length});EN.n=EN.length}
+var v=s;for(var i=0;i<EN.length;i++){var k=EN[i][0];if(v.indexOf(k)>-1){
+v=v.replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![\u09BC-\u09CD\u09D7\u09BE-\u09CC])","g"),EN[i][1])}}
+TRC.set(s,v);return v}
 var obs=new MutationObserver(function(){tl()});
 function tl(){document.documentElement.lang=S.lang==="en"?"en":"bn";if(S.lang!=="en")return;obs.disconnect();
 ["nav","main","toast","dlg","ctt"].forEach(function(id){var r=document.getElementById(id);if(!r)return;var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),n,l=[];while(n=w.nextNode())l.push(n);l.forEach(function(n){var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});r.querySelectorAll("[placeholder]").forEach(function(e){e.placeholder=tr(e.placeholder)});r.querySelectorAll("[title],[aria-label]").forEach(function(e){if(e.title)e.title=tr(e.title);var a=e.getAttribute("aria-label");if(a)e.setAttribute("aria-label",tr(a))});r.querySelectorAll("[data-l]").forEach(function(e){var a=e.getAttribute("data-l");if(a){var b=tr(a);if(b!==a)e.setAttribute("data-l",b)}})});
@@ -1378,7 +1386,7 @@ var all=Object.keys(MLIST).map(function(k){var x=MLIST[k];x.id=k;return x}).sort
 var due=all.filter(function(x){var t=subState(x.sub).k;return t==="wa"||t==="er"}).length,rev=all.filter(function(x){return x.active&&x.sub&&x.sub.plan==="monthly"}).reduce(function(a,x){return a+(+x.sub.fee||0)},0);
 var pr=REQS?pendList().length:0;ks.innerHTML=[["ac","নতুন পেমেন্ট রিকোয়েস্ট",pr,"req"],["","মোট মার্চেন্ট",all.length,"all"],["ok","চালু আছে",on,"on"],["er","বন্ধ আছে",all.length-on,"off"],["wa","পেমেন্ট বাকি / মেয়াদ শেষের পথে",due,"due"],["bl","মাসিক আয় (চালু মার্চেন্ট)",fm(rev),"all"]].map(function(t){return'<button type="button" class="rt2 '+t[0]+(MF===t[3]?" sel":"")+'" data-mf="'+t[3]+'"><b>'+t[2]+'</b><span>'+t[1]+'</span></button>'}).join("");
 var q=MQ.toLowerCase().trim(),l=all.filter(function(x){return(MF==="all"||(MF==="due"?/wa|er/.test(subState(x.sub).k):(MF==="on")===!!x.active))&&(!q||(String(x.name)+" "+String(x.ownerEmail||"")).toLowerCase().indexOf(q)>-1)});
-function btn(k,id,icon,label){return'<button class="btn '+(k==="mopen"?"":"g ")+'sm mbi" type="button" data-'+k+'="'+esc(id)+'">'+ic(icon)+'<span>'+label+'</span></button>'}
+function btn(k,id,icon,label){return'<button class="btn '+(k==="mopen"?"":"g ")+'sm mbi ibo" type="button" title="'+esc(label)+'" aria-label="'+esc(label)+'" data-'+k+'="'+esc(id)+'">'+ic(icon)+'</button>'}
 el.innerHTML=l.length?l.map(function(x){return'<div class="mrow"><span class="mav">'+esc(ini(x.name).toUpperCase())+'</span><div class="minf"><b>'+esc(x.name)+'</b><small>'+esc(x.ownerEmail||"—")+'</small><small>'+(x.createdAt?fmtF(x.createdAt):"")+'</small></div><span class="ag '+(x.active?"ok":"er")+'">'+(x.active?"চালু আছে":"বন্ধ আছে")+'</span>'+subBadge(x.sub)+'<div class="acts">'+btn("msub",x.id,"msub","সাবস্ক্রিপশন")+btn("mopen",x.id,"mopen","মার্চেন্ট খুলুন")+btn("mtog",x.id,"mpow",x.active?"অ্যাকাউন্ট বন্ধ করুন":"অ্যাকাউন্ট চালু করুন")+btn("mrst",x.id,"mkey","পাসওয়ার্ড রিসেট ইমেইল")+btn("mdel",x.id,"mdel","মুছে ফেলুন").replace('type="button"','type="button" style="color:var(--er)"')+'</div></div>'}).join(""):'<div class="empty">'+(all.length?"কোনো মার্চেন্ট পাওয়া যায়নি।":"এখনো কোনো মার্চেন্ট নেই।")+'</div>';tl()}
 function loadMaster(){dbGet("billing").then(function(b){BILL=b||{};drawBill()}).catch(function(){});dbGet("merchantList").then(function(m){MLIST=m||{};drawMaster();loadReqs()}).catch(function(e){var el=document.getElementById("ml");if(el)el.innerHTML='<div class="empty">'+esc(aerr(e))+'</div>'})}
 function bindMaster(){loadMaster();
@@ -1399,18 +1407,40 @@ b["merchantList/"+mid]={name:n,active:true,ownerEmail:em,createdAt:now,sub:sub};
 return dbPatchRoot(b)}).then(function(){["mn","mo","mem","mp","mfee"].forEach(function(i){document.getElementById(i).value=""});msg("মার্চেন্ট তৈরি হয়েছে। মালিক এই ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।")}).catch(function(e){msg(aerr(e),1)})};
 }
 /* মার্চেন্ট স্থায়ীভাবে মোছা: তালিকা, মেটা, টিম, সব ডেটা ও টিমের লগইন অ্যাকসেস একসাথে */
-function mDelete(id,x){var typed=prompt(tr("মার্চেন্ট ও তার সব অর্ডার, প্রোডাক্ট, ইউজার স্থায়ীভাবে মুছে যাবে। নিশ্চিত করতে মার্চেন্টের নাম লিখুন:")+"\n"+x.name);
-if(typed===null)return;if(typed.trim()!==String(x.name).trim()){toast("নাম মেলেনি, কিছু মোছা হয়নি।");return}
+function uiOverlay(inner){var o=document.createElement("div");o.className="uiov";o.innerHTML=inner;document.body.appendChild(o);return o}
+function uiConfirm(html,okTxt,opt){return new Promise(function(res){
+var o=uiOverlay('<div class="uic" role="alertdialog" aria-modal="true"><div class="uic-msg">'+html+'</div><div class="acts uic-acts"><button class="btn g" id="uiNo" type="button">'+tr("না, থাক")+'</button><button class="btn'+(opt&&opt.danger?' er':'')+'" id="uiYes" type="button">'+esc(okTxt)+'</button></div></div>');
+function done(v){document.removeEventListener("keydown",kd);o.remove();res(v)}
+function kd(e){if(e.key==="Escape"){e.preventDefault();done(false)}else if(e.key==="Enter"){e.preventDefault();done(!(document.activeElement&&document.activeElement.id==="uiNo"))}}
+document.addEventListener("keydown",kd);
+o.addEventListener("click",function(e){if(e.target===o)done(false)});
+document.getElementById("uiNo").onclick=function(){done(false)};
+document.getElementById("uiYes").onclick=function(){done(true)};
+document.getElementById("uiYes").focus();
+})}
+function askText(title,defVal){return new Promise(function(res){
+var o=uiOverlay('<div class="uic" role="dialog" aria-modal="true"><div class="uic-msg">'+esc(title).replace(/\n/g,"<br>")+'</div><input id="askIn" class="uic-in" value="'+esc(defVal||"")+'" autocomplete="off"><div class="acts uic-acts"><button class="btn g" id="askNo" type="button">'+tr("বাতিল")+'</button><button class="btn" id="askOk" type="button">'+tr("ঠিক আছে")+'</button></div></div>');
+var inp=document.getElementById("askIn");
+function done(v){document.removeEventListener("keydown",kd);o.remove();res(v)}
+function kd(e){if(e.key==="Escape"){e.preventDefault();done(null)}}
+document.addEventListener("keydown",kd);
+inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();done(inp.value)}};
+document.getElementById("askNo").onclick=function(){done(null)};
+document.getElementById("askOk").onclick=function(){done(inp.value)};
+o.addEventListener("click",function(e){if(e.target===o)done(null)});
+inp.focus();inp.select();
+})}
+function mDelete(id,x){askText(tr("মার্চেন্ট ও তার সব অর্ডার, প্রোডাক্ট, ইউজার স্থায়ীভাবে মুছে যাবে। নিশ্চিত করতে মার্চেন্টের নাম লিখুন:")+"\n"+x.name,"").then(function(typed){if(typed===null)return;if(typed.trim()!==String(x.name).trim()){toast("নাম মেলেনি, কিছু মোছা হয়নি।");return}
 Promise.all([dbGet("merchants/"+id+"/team"),dbGet("merchants/"+id+"/meta")]).then(function(r){var uids=Object.keys(r[0]||{}),own=r[1]&&r[1].ownerUid,b={};
 if(own&&uids.indexOf(own)<0)uids.push(own);
 return Promise.all(uids.map(function(u){return dbGet("users/"+u).then(function(v){if(v&&v.merchantId===id&&v.role!=="master")b["users/"+u]=null})})).then(function(){
 ["meta","team","data","subreq"].forEach(function(k){b["merchants/"+id+"/"+k]=null});b["merchantList/"+id]=null;return dbPatchRoot(b)})}).then(function(){
-delete MLIST[id];try{localStorage.removeItem("merchant-dash-v1:"+id)}catch(e){}drawMaster();toast("মার্চেন্ট মুছে ফেলা হয়েছে।")}).catch(function(e){toast(aerr(e))})}
+delete MLIST[id];try{localStorage.removeItem("merchant-dash-v1:"+id)}catch(e){}drawMaster();toast("মার্চেন্ট মুছে ফেলা হয়েছে।")}).catch(function(e){toast(aerr(e))})})}
 function mlClick(ev){var b=ev.target.closest("button");if(!b||!MLIST)return;var id=b.dataset.mopen||b.dataset.mtog||b.dataset.mrst||b.dataset.mdel||b.dataset.msub,x=MLIST[id];if(!x)return;
 if(b.dataset.msub){subDlg(id,x);return}
 if(b.dataset.mdel){mDelete(id,x);return}
 if(b.dataset.mopen){SUBLOCK=false;SUBNOW=null;enterMerchant(id,x.name,"master")}
-else if(b.dataset.mtog){var on=!x.active,p={};if(!on&&!confirm(x.name+" — "+tr("অ্যাকাউন্ট বন্ধ করবেন?")))return;p["merchantList/"+id+"/active"]=on;p["merchants/"+id+"/meta/active"]=on;dbPatchRoot(p).then(function(){x.active=on;drawMaster()}).catch(function(e){toast(aerr(e))})}
+else if(b.dataset.mtog){var on=!x.active;var doTog=function(){var p={};p["merchantList/"+id+"/active"]=on;p["merchants/"+id+"/meta/active"]=on;dbPatchRoot(p).then(function(){x.active=on;drawMaster()}).catch(function(e){toast(aerr(e))})};if(on)doTog();else uiConfirm(esc(x.name)+" — "+tr("অ্যাকাউন্ট বন্ধ করবেন?"),tr("বন্ধ করুন"),{danger:true}).then(function(ok){if(ok)doTog()})}
 else if(b.dataset.mrst){authCall("sendOobCode",{requestType:"PASSWORD_RESET",email:x.ownerEmail}).then(function(){toast("রিসেট ইমেইল পাঠানো হয়েছে।")}).catch(function(e){toast(aerr(e))})}}
 
 /* ---------- মাসিক সাবস্ক্রিপশন (শুধু মাস্টার প্যানেল থেকে চালানো হয়) ----------
@@ -1455,8 +1485,12 @@ function base(){var pu=dEnd($("spu").value)||Date.now();return Math.max(pu,Date.
 function sync(){var mo=$("spl").value==="monthly";$("sfe").disabled=$("spu").disabled=$("sgr").disabled=!mo;$("spay").style.display=mo?"":"none";
 $("sam").value=(+$("sfe").value||0)*(+$("smo").value);$("snx").textContent=tr("নতুন মেয়াদ হবে: ")+dOnly(addMon(base(),+$("smo").value));$("sbst").innerHTML=subBadge(x.sub);tl()}
 $("spl").onchange=$("sfe").oninput=$("smo").onchange=$("spu").onchange=sync;sync();
-function hist(){dbGet("merchantList/"+id+"/pays").then(function(p){var l=Object.keys(p||{}).map(function(k){return p[k]}).sort(function(a,b){return b.at-a.at});
-$("sph").innerHTML=l.length?'<div class="wrap"><table style="min-width:0"><tr><th>তারিখ</th><th>টাকা</th><th>মাস</th><th>মাধ্যম</th><th>নতুন মেয়াদ</th></tr>'+l.map(function(r){return'<tr><td>'+dOnly(r.at)+'</td><td><b>'+fm(r.amount)+'</b></td><td>'+r.months+'</td><td>'+esc(r.method)+(r.note?'<br><small>'+esc(r.note)+'</small>':'')+'</td><td>'+dOnly(r.to)+'</td></tr>'}).join("")+'</table></div><p class="sub" style="margin:8px 0 0">মোট পাওয়া গেছে: <b>'+fm(l.reduce(function(a,r){return a+(+r.amount||0)},0))+'</b></p>':'<div class="empty">এখনো কোনো পেমেন্ট নেই।</div>';tl()}).catch(function(e){$("sph").innerHTML='<div class="empty">'+esc(aerr(e))+'</div>'})}
+function hist(){dbGet("merchantList/"+id+"/pays").then(function(p){var l=Object.keys(p||{}).map(function(k){return{k:k,r:p[k]}}).sort(function(a,b){return b.r.at-a.r.at});
+$("sph").innerHTML=l.length?'<div class="wrap"><table style="min-width:0"><tr><th>তারিখ</th><th>টাকা</th><th>মাস</th><th>মাধ্যম</th><th>নতুন মেয়াদ</th><th></th></tr>'+l.map(function(o){var r=o.r;return'<tr><td>'+dOnly(r.at)+'</td><td><b>'+fm(r.amount)+'</b></td><td>'+r.months+'</td><td>'+esc(r.method)+(r.note?'<br><small>'+esc(r.note)+'</small>':'')+'</td><td>'+dOnly(r.to)+'</td><td><button class="ibtn" type="button" data-pdel="'+esc(o.k)+'" title="'+tr("মুছে ফেলুন")+'" aria-label="'+tr("মুছে ফেলুন")+'">'+ic("mdel")+'</button></td></tr>'}).join("")+'</table></div><p class="sub" style="margin:8px 0 0">মোট পাওয়া গেছে: <b>'+fm(l.reduce(function(a,o){return a+(+o.r.amount||0)},0))+'</b></p>':'<div class="empty">এখনো কোনো পেমেন্ট নেই।</div>';tl()}).catch(function(e){$("sph").innerHTML='<div class="empty">'+esc(aerr(e))+'</div>'})}
+$("sph").onclick=function(ev){var b=ev.target.closest("[data-pdel]");if(!b)return;var k=b.dataset.pdel;
+uiConfirm(tr("এই পেমেন্টের রেকর্ড মুছবেন?")+"<br><small>"+tr("মেয়াদের তারিখ আপনা থেকে ফিরবে না।")+"</small>",tr("মুছে ফেলুন"),{danger:true}).then(function(ok){if(!ok)return;
+var p2={};p2["merchantList/"+id+"/pays/"+k]=null;
+dbPatchRoot(p2).then(function(){if(MLIST&&MLIST[id]&&MLIST[id].pays)delete MLIST[id].pays[k];hist();toast("পেমেন্ট রেকর্ড মুছে ফেলা হয়েছে।")}).catch(function(e){toast(aerr(e))})})};
 hist();
 $("scl").onclick=close;
 $("ssv").onclick=function(){var mo=$("spl").value==="monthly",fee=+$("sfe").value||0,pu=dEnd($("spu").value);
@@ -1565,16 +1599,19 @@ el.innerHTML=l.length?'<div class="wrap"><table style="min-width:0"><tr><th>ম�
 return'<tr><td><b>'+esc(mm.name)+'</b><br><small>'+fmtF(x.at)+'</small></td><td><b>'+fm(x.amount)+'</b> · '+x.months+' মাস'+(fee&&x.amount<fee*x.months?'<br><span class="ag er">চার্জের চেয়ে কম</span>':'')+'</td><td>'+esc(x.method)+'<br><small>'+esc(x.sender)+'</small></td><td><b style="font-family:monospace;font-size:14px">'+esc(x.trx)+'</b>'+(dup?'<br><span class="ag er">এই TrxID আগেও ব্যবহার হয়েছে</span>':'')+'</td><td><div class="acts"><button class="btn sm" data-rok="'+esc(x.mid+"/"+x.id)+'">Approve</button><button class="btn g sm" data-rno="'+esc(x.mid+"/"+x.id)+'" style="color:var(--er)">বাতিল</button></div></td></tr>'}).join("")+'</table></div><p class="sub" style="margin:8px 0 0">Approve করার আগে আপনার বিকাশ/নগদ অ্যাপে TrxID আর টাকার পরিমাণ মিলিয়ে নিন।</p>':'<div class="empty">নতুন কোনো পেমেন্ট রিকোয়েস্ট নেই।</div>';tl()}
 function reqAct(ev){var b=ev.target.closest("[data-rok],[data-rno]");if(!b)return;var key=b.dataset.rok||b.dataset.rno,x=REQS&&REQS[key];if(!x)return;var mm=MLIST[x.mid];if(!mm)return;
 var rp="merchants/"+x.mid+"/subreq/"+x.id,now=Date.now(),p={};
-if(b.dataset.rno){var why=prompt(tr("বাতিলের কারণ (মার্চেন্ট দেখতে পাবে):"),tr("TrxID মেলেনি"));if(why===null)return;
-p[rp+"/status"]="rejected";p[rp+"/reason"]=why.trim();p[rp+"/doneAt"]=now;
-dbPatchRoot(p).then(function(){x.status="rejected";x.reason=why;drawReqs();drawMaster();toast("রিকোয়েস্ট বাতিল হয়েছে।")}).catch(function(e){toast(aerr(e))});return}
-if(trxSeen(x)&&!confirm(tr("এই TrxID আগেও ব্যবহার হয়েছে। তবুও Approve করবেন?")))return;
+if(b.dataset.rno){askText(tr("বাতিলের কারণ (মার্চেন্ট দেখতে পাবে):"),tr("TrxID মেলেনি")).then(function(why){if(why===null)return;
+var p2={};p2[rp+"/status"]="rejected";p2[rp+"/reason"]=why.trim();p2[rp+"/doneAt"]=now;
+dbPatchRoot(p2).then(function(){x.status="rejected";x.reason=why;drawReqs();drawMaster();toast("রিকোয়েস্ট বাতিল হয়েছে।")}).catch(function(e){toast(aerr(e))})});return}
+if(trxSeen(x)){uiConfirm(tr("এই TrxID আগেও ব্যবহার হয়েছে। তবুও Approve করবেন?"),"Approve").then(function(ok){if(ok)approveNow()});return}
+approveNow();
+function approveNow(){
 var os=mm.sub||{},from=Math.max(+os.paidUntil||0,now),to=addMon(from,+x.months||1),ns={plan:"monthly",fee:+os.fee||+x.fee||0,paidUntil:to,grace:os.grace==null?3:+os.grace},pid=now.toString(36)+Math.random().toString(36).slice(2,5);
-if(!confirm(mm.name+" — "+fm(x.amount)+" ("+x.months+tr(" মাস")+")\n"+tr("নতুন মেয়াদ: ")+dOnly(to)))return;
+uiConfirm(esc(mm.name)+" — "+fm(x.amount)+" ("+x.months+tr(" মাস")+")<br>"+tr("নতুন মেয়াদ: ")+dOnly(to),"Approve").then(function(ok){if(!ok)return;
 p[rp+"/status"]="approved";p[rp+"/to"]=to;p[rp+"/doneAt"]=now;
 p["merchantList/"+x.mid+"/pays/"+pid]={amount:+x.amount,months:+x.months,method:x.method,note:"TrxID "+x.trx+" · "+x.sender,trx:x.trx,req:x.mid+"/"+x.id,at:now,from:from,to:to,by:AUTH.email||""};
 b.disabled=true;
-subSave(x.mid,ns,p).then(function(){x.status="approved";x.to=to;mm.pays=mm.pays||{};mm.pays[pid]={trx:x.trx,req:x.mid+"/"+x.id};drawReqs();drawMaster();toast(tr("Approve হয়েছে। নতুন মেয়াদ: ")+dOnly(to))}).catch(function(e){b.disabled=false;toast(aerr(e))})}
+subSave(x.mid,ns,p).then(function(){x.status="approved";x.to=to;mm.pays=mm.pays||{};mm.pays[pid]={trx:x.trx,req:x.mid+"/"+x.id};drawReqs();drawMaster();toast(tr("Approve হয়েছে। নতুন মেয়াদ: ")+dOnly(to))}).catch(function(e){b.disabled=false;toast(aerr(e))})})}
+}
 function billDlg(){var d=document.getElementById("dlg"),B=BILL||{};function close(){d.style.display="none";d.innerHTML=""}
 d.innerHTML='<div class="dbox" role="dialog" aria-modal="true" style="max-width:520px"><h2 style="margin:0 0 4px">পেমেন্ট নেওয়ার নম্বর</h2><p class="sub" style="margin:0 0 12px">মার্চেন্টরা এই নম্বরে টাকা পাঠিয়ে TrxID জমা দেবে। যেটা ব্যবহার করবেন না সেটা খালি রাখুন।</p><div class="mgrid">'+
 PAYM.map(function(p){return'<label>'+p[1]+' নম্বর<input id="bn_'+p[0]+'" inputmode="tel" maxlength="20" value="'+esc(B[p[0]]||"")+'"></label>'}).join("")+'</div>'+
